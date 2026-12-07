@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Fetch 15 key global, Korean, commodity, and sentiment indicators."""
+"""Fetch 15 key global, Korean, commodity, and sentiment indicators with sparkline series."""
 
 from __future__ import annotations
 
@@ -15,6 +15,10 @@ OUT_PATH = ROOT / "data" / "market_indices.json"
 KST = timezone(timedelta(hours=9))
 
 YAHOO_INDICATORS = [
+    {"id": "kospi", "group": "local", "name": "코스피", "symbol": "^KS11", "unit": "", "decimals": 2, "note": "한국 유가증권시장 대표 지수"},
+    {"id": "kosdaq", "group": "local", "name": "코스닥", "symbol": "^KQ11", "unit": "", "decimals": 2, "note": "한국 기술 · 성장주 중심 지수"},
+    {"id": "usdkrw", "group": "local", "name": "원/달러 환율", "symbol": "KRW=X", "unit": "원", "decimals": 2, "note": "외국인 수급 · 수입 물가 핵심 변수"},
+    {"id": "gold", "group": "local", "name": "국제 금", "symbol": "GC=F", "unit": "$", "decimals": 1, "note": "안전자산 선호 · 인플레 헤지 (트로이온스)"},
     {"id": "sp500", "group": "global", "name": "S&P 500", "symbol": "^GSPC", "unit": "", "decimals": 2, "note": "미국 우량 500개 기업 · 글로벌 수익률 기준점"},
     {"id": "nasdaq100", "group": "global", "name": "나스닥 100", "symbol": "^NDX", "unit": "", "decimals": 2, "note": "글로벌 AI · 빅테크 위험선호 모멘텀"},
     {"id": "sox", "group": "global", "name": "필라델피아 반도체", "symbol": "^SOX", "unit": "", "decimals": 2, "note": "글로벌 AI 인프라 · IT 경기 선행 지표"},
@@ -25,10 +29,6 @@ YAHOO_INDICATORS = [
     {"id": "msci_em", "group": "global", "name": "MSCI 신흥국", "symbol": "EEM", "unit": "", "decimals": 2, "note": "비미국 신흥시장 위험자산 자금 확산 (ETF)"},
     {"id": "bcom", "group": "global", "name": "블룸버그 원자재", "symbol": "DJP", "unit": "", "decimals": 2, "note": "에너지·금속·농산물 인플레 압력 (BCOM 추종)"},
     {"id": "nikkei", "group": "global", "name": "닛케이 225", "symbol": "^N225", "unit": "", "decimals": 2, "note": "일본 대표 지수 · 엔 캐리 트레이드 창구"},
-    {"id": "kospi", "group": "local", "name": "코스피", "symbol": "^KS11", "unit": "", "decimals": 2, "note": "한국 유가증권시장 대표 지수"},
-    {"id": "kosdaq", "group": "local", "name": "코스닥", "symbol": "^KQ11", "unit": "", "decimals": 2, "note": "한국 기술 · 성장주 중심 지수"},
-    {"id": "usdkrw", "group": "local", "name": "원/달러 환율", "symbol": "KRW=X", "unit": "원", "decimals": 2, "note": "외국인 수급 · 수입 물가 핵심 변수"},
-    {"id": "gold", "group": "local", "name": "국제 금 시세", "symbol": "GC=F", "unit": "$", "decimals": 1, "note": "안전자산 선호 · 인플레 헤지 (트로이온스)"},
 ]
 
 RATING_KO = {
@@ -40,22 +40,21 @@ RATING_KO = {
 }
 
 
-def fetch_quote(symbol: str) -> tuple[float | None, float | None]:
+def fetch_quote(symbol: str) -> tuple[float | None, float | None, list[float]]:
     q = urllib.parse.quote(symbol, safe="")
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=5d&interval=1d"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=1mo&interval=1d"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=10) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     result = data["chart"]["result"][0]
     meta = result["meta"]
     price = meta.get("regularMarketPrice")
-    closes = [c for c in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
-    prev = None
-    if len(closes) >= 2:
-        prev = closes[-2]
-    elif meta.get("chartPreviousClose") is not None:
-        prev = meta.get("chartPreviousClose")
-    return price, prev
+    closes = [round(float(c), 4) for c in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
+    prev = closes[-2] if len(closes) >= 2 else meta.get("chartPreviousClose")
+    series = closes[-14:]
+    if price is not None and (not series or abs(series[-1] - float(price)) > 1e-6):
+        series = (series + [round(float(price), 4)])[-14:]
+    return price, prev, series
 
 
 def fetch_fear_greed() -> dict:
@@ -77,6 +76,8 @@ def fetch_fear_greed() -> dict:
     rating_ko = RATING_KO.get(rating, rating)
     diff = round(score - prev, 1)
     pct = round((diff / prev) * 100.0, 2) if prev else 0.0
+    hist = data.get("fear_and_greed_historical", {}).get("data") or []
+    series = [round(float(p["y"]), 1) for p in hist[-14:] if "y" in p]
     return {
         "id": "fear_greed",
         "group": "local",
@@ -84,12 +85,13 @@ def fetch_fear_greed() -> dict:
         "symbol": "CNN F&G",
         "unit": "",
         "decimals": 1,
-        "note": f"CNN 시장 심리 지표 · 현재 '{rating_ko}' 구간",
+        "note": f"CNN 시장 심리 지표 · 현재 '{rating_ko}' 구간 ({score}점)",
         "price": score,
         "change": diff,
         "change_pct": pct,
         "badge": rating_ko,
         "rating": rating,
+        "series": series,
     }
 
 
@@ -106,7 +108,7 @@ def main() -> int:
     for ind in YAHOO_INDICATORS:
         item = dict(ind)
         try:
-            price, prev = fetch_quote(ind["symbol"])
+            price, prev, series = fetch_quote(ind["symbol"])
             if price is not None:
                 item["price"] = round(float(price), ind["decimals"])
                 if prev:
@@ -117,6 +119,7 @@ def main() -> int:
                 else:
                     item["change"] = 0.0
                     item["change_pct"] = 0.0
+                item["series"] = series
             else:
                 raise ValueError("missing price")
         except Exception as exc:
@@ -125,6 +128,7 @@ def main() -> int:
             item["price"] = old_item.get("price")
             item["change"] = old_item.get("change", 0.0)
             item["change_pct"] = old_item.get("change_pct", 0.0)
+            item["series"] = old_item.get("series", [])
         items.append(item)
 
     try:
@@ -136,7 +140,7 @@ def main() -> int:
 
     now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     payload = {"updated_at": now_kst, "items": items}
-    OUT_PATH.parent.mkdir(parents=True, exist_code=True) if False else OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"updated {OUT_PATH} ({len(items)} items) at {now_kst}")
     return 0

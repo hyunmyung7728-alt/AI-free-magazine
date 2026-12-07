@@ -702,10 +702,150 @@ def category_widget(posts: list[dict]) -> str:
       </section>"""
 
 
+def sparkline_svg(series: list[float], stroke: str) -> str:
+    if not series or len(series) < 2:
+        return '<svg class="m-spark" viewBox="0 0 68 20" aria-hidden="true"><line x1="2" y1="10" x2="66" y2="10" stroke="#cbd5e1" stroke-width="1.5"/></svg>'
+    lo, hi = min(series), max(series)
+    span = (hi - lo) or 1.0
+    w, h, pad = 68.0, 20.0, 2.5
+    pts = []
+    n = len(series)
+    for i, v in enumerate(series):
+        x = pad + (w - 2 * pad) * (i / (n - 1))
+        y = h - pad - ((v - lo) / span) * (h - 2 * pad)
+        pts.append(f"{x:.1f},{y:.1f}")
+    poly = " ".join(pts)
+    area = f"{pts[0].split(',')[0]},{h - 1:.1f} {poly} {pts[-1].split(',')[0]},{h - 1:.1f}"
+    return (
+        f'<svg class="m-spark" viewBox="0 0 68 20" aria-hidden="true">'
+        f'<polygon points="{area}" fill="{stroke}" fill-opacity="0.12"/>'
+        f'<polyline points="{poly}" fill="none" stroke="{stroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'</svg>'
+    )
+
+
+def market_widget() -> str:
+    data_path = Path(__file__).resolve().parent.parent / "data" / "market_indices.json"
+    if not data_path.exists():
+        return ""
+    try:
+        payload = json.loads(data_path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    items = payload.get("items") or []
+    if not items:
+        return ""
+    updated = payload.get("updated_at", "")
+
+    def fmt_val(it: dict) -> str:
+        p = it.get("price")
+        if p is None:
+            return "-"
+        dec = int(it.get("decimals", 2))
+        unit = it.get("unit", "")
+        s = f"{float(p):,.{dec}f}"
+        if unit == "$":
+            return f"${s}"
+        if unit:
+            return f"{s}{unit}"
+        return s
+
+    def row_html(it: dict) -> str:
+        pct = float(it.get("change_pct") or 0.0)
+        if pct > 0.005:
+            cls, arrow, stroke = "m-up", "▲", "#dc2626"
+        elif pct < -0.005:
+            cls, arrow, stroke = "m-down", "▼", "#2563eb"
+        else:
+            cls, arrow, stroke = "m-flat", "−", "#64748b"
+
+        if it.get("id") == "fear_greed":
+            rating = it.get("rating", "")
+            bcls = "m-down" if "fear" in rating else ("m-up" if "greed" in rating else "m-flat")
+            fstroke = "#2563eb" if "fear" in rating else ("#dc2626" if "greed" in rating else "#64748b")
+            right = f'<span class="m-pct {bcls}">{esc(fmt_val(it))} · {esc(it.get("badge", ""))}</span>'
+            spark = sparkline_svg(it.get("series") or [], fstroke)
+        else:
+            right = f'<span class="m-pct {cls}">{arrow} {pct:+.2f}%</span>'
+            spark = sparkline_svg(it.get("series") or [], stroke)
+
+        tip = f'{it["name"]}: {fmt_val(it)} ({pct:+.2f}%) — {it.get("note", "")}'
+        return (
+            f'<li class="m-row" data-mid="{esc(it["id"])}" title="{esc(tip)}">'
+            f'<span class="m-label">{esc(it["name"])}</span>'
+            f'{spark}'
+            f'{right}'
+            f'</li>'
+        )
+
+    local_rows = "\n".join(row_html(it) for it in items if it.get("group") == "local")
+    global_rows = "\n".join(row_html(it) for it in items if it.get("group") == "global")
+    raw_url = "https://raw.githubusercontent.com/hyunmyung7728-alt/global-free-magazine/main/data/market_indices.json"
+
+    return f"""      <section class="widget market-widget" aria-label="시장 지표 추이">
+        <div class="widget-head">
+          <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>시장 지표 추이</h3>
+          <span class="widget-more" id="market-updated">{esc(updated.replace(" KST", ""))}</span>
+        </div>
+        <div class="widget-body market-body">
+          <div class="m-sub">국내 · 환율 · 금 · 심리</div>
+          <ul class="m-list">
+{local_rows}
+          </ul>
+          <div class="m-sub">글로벌 10대 핵심 지표</div>
+          <ul class="m-list">
+{global_rows}
+          </ul>
+        </div>
+      </section>
+      <script>
+      (function(){{
+        var u = "{raw_url}?t=" + Math.floor(Date.now()/60000);
+        function mkSpark(s, c){{
+          if (!s || s.length < 2) return "";
+          var lo = Math.min.apply(null, s), hi = Math.max.apply(null, s), sp = (hi - lo) || 1;
+          var pts = s.map(function(v, i){{
+            var x = 2.5 + 63 * (i / (s.length - 1));
+            var y = 17.5 - ((v - lo) / sp) * 15;
+            return x.toFixed(1) + "," + y.toFixed(1);
+          }}).join(" ");
+          return '<polygon points="2.5,19 ' + pts + ' 65.5,19" fill="' + c + '" fill-opacity="0.12"/><polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+        }}
+        fetch(u).then(function(r){{ return r.ok ? r.json() : null; }}).then(function(d){{
+          if (!d || !d.items) return;
+          var el = document.getElementById("market-updated");
+          if (el && d.updated_at) el.textContent = d.updated_at.replace(" KST", "");
+          d.items.forEach(function(it){{
+            var row = document.querySelector('[data-mid="' + it.id + '"]');
+            if (!row || it.price == null) return;
+            var pct = Number(it.change_pct || 0);
+            var cls = pct > 0.005 ? "m-up" : (pct < -0.005 ? "m-down" : "m-flat");
+            var col = pct > 0.005 ? "#dc2626" : (pct < -0.005 ? "#2563eb" : "#64748b");
+            var arrow = pct > 0.005 ? "▲" : (pct < -0.005 ? "▼" : "−");
+            var pctEl = row.querySelector(".m-pct");
+            if (it.id === "fear_greed") {{
+              var r = it.rating || "";
+              cls = r.indexOf("fear") >= 0 ? "m-down" : (r.indexOf("greed") >= 0 ? "m-up" : "m-flat");
+              col = r.indexOf("fear") >= 0 ? "#2563eb" : (r.indexOf("greed") >= 0 ? "#dc2626" : "#64748b");
+              pctEl.className = "m-pct " + cls;
+              pctEl.textContent = Number(it.price).toFixed(1) + " · " + (it.badge || "");
+            }} else {{
+              pctEl.className = "m-pct " + cls;
+              pctEl.textContent = arrow + " " + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+            }}
+            var svg = row.querySelector(".m-spark");
+            if (svg && it.series) svg.innerHTML = mkSpark(it.series, col);
+          }});
+        }}).catch(function(){{}});
+      }})();
+      </script>"""
+
+
 def sidebar(posts: list[dict]) -> str:
     ad = ad_block(ADSENSE_SLOT_SIDEBAR)
     return f"""    <aside class="sidebar">
 {trending_widget(posts)}
+{market_widget()}
 {category_widget(posts)}
       <section class="widget">
         <div class="widget-head"><h3 class="widget-title">Global Free Magazine</h3></div>
@@ -759,100 +899,6 @@ def write(path: str, content: str) -> None:
     target.write_text(content, encoding="utf-8")
 
 
-def market_board_html() -> str:
-    data_path = Path(__file__).resolve().parent.parent / "data" / "market_indices.json"
-    if not data_path.exists():
-        return ""
-    try:
-        payload = json.loads(data_path.read_text(encoding="utf-8"))
-    except Exception:
-        return ""
-    items = payload.get("items") or []
-    if not items:
-        return ""
-    updated = payload.get("updated_at", "")
-
-    def fmt_val(it: dict) -> str:
-        p = it.get("price")
-        if p is None:
-            return "-"
-        dec = int(it.get("decimals", 2))
-        unit = it.get("unit", "")
-        s = f"{float(p):,.{dec}f}"
-        if unit == "$":
-            return f"${s}"
-        if unit:
-            return f"{s}{unit}"
-        return s
-
-    def card_html(it: dict) -> str:
-        pct = float(it.get("change_pct") or 0.0)
-        if pct > 0.005:
-            cls, arrow = "m-up", "▲"
-        elif pct < -0.005:
-            cls, arrow = "m-down", "▼"
-        else:
-            cls, arrow = "m-flat", "−"
-        badge = ""
-        if it.get("badge"):
-            rating = it.get("rating", "")
-            bcls = "is-fear" if "fear" in rating else ("is-greed" if "greed" in rating else "")
-            badge = f'<span class="fg-badge {bcls}">{esc(it["badge"])}</span>'
-        return (
-            f'<div class="market-card" data-mid="{esc(it["id"])}" title="{esc(it.get("note", ""))}">'
-            f'<div class="m-top"><span class="m-name">{esc(it["name"])}</span>{badge}</div>'
-            f'<div class="m-val">{esc(fmt_val(it))}</div>'
-            f'<div class="m-chg {cls}">{arrow} {pct:+.2f}%</div>'
-            f'</div>'
-        )
-
-    local_cards = "\n".join(card_html(it) for it in items if it.get("group") == "local")
-    global_cards = "\n".join(card_html(it) for it in items if it.get("group") == "global")
-    raw_url = "https://raw.githubusercontent.com/hyunmyung7728-alt/global-free-magazine/main/data/market_indices.json"
-
-    return f"""<section class="wrap market-board" id="market-board" aria-label="실시간 시장 지표">
-  <div class="market-box">
-    <div class="market-head">
-      <h2 class="market-title"><span class="market-dot" aria-hidden="true"></span>글로벌 · 국내 핵심 시장 지표</h2>
-      <span class="market-time" id="market-updated">{esc(updated)} 기준</span>
-    </div>
-    <div class="market-group-label">국내 · 환율 · 금 · 투자심리</div>
-    <div class="market-grid">
-{local_cards}
-    </div>
-    <div class="market-group-label">글로벌 10대 핵심 지표</div>
-    <div class="market-grid">
-{global_cards}
-    </div>
-  </div>
-</section>
-<script>
-(function(){{
-  var u = "{raw_url}?t=" + Math.floor(Date.now()/60000);
-  fetch(u).then(function(r){{ return r.ok ? r.json() : null; }}).then(function(d){{
-    if (!d || !d.items) return;
-    var el = document.getElementById("market-updated");
-    if (el && d.updated_at) el.textContent = d.updated_at + " 기준";
-    d.items.forEach(function(it){{
-      var card = document.querySelector('[data-mid="' + it.id + '"]');
-      if (!card || it.price == null) return;
-      var dec = it.decimals != null ? it.decimals : 2;
-      var num = Number(it.price).toLocaleString("en-US", {{minimumFractionDigits: dec, maximumFractionDigits: dec}});
-      var val = it.unit === "$" ? "$" + num : (it.unit ? num + it.unit : num);
-      card.querySelector(".m-val").textContent = val;
-      var pct = Number(it.change_pct || 0);
-      var chg = card.querySelector(".m-chg");
-      var arrow = pct > 0.005 ? "▲" : (pct < -0.005 ? "▼" : "−");
-      chg.className = "m-chg " + (pct > 0.005 ? "m-up" : (pct < -0.005 ? "m-down" : "m-flat"));
-      chg.textContent = arrow + " " + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
-      var b = card.querySelector(".fg-badge");
-      if (b && it.badge) b.textContent = it.badge;
-    }});
-  }}).catch(function(){{}});
-}})();
-</script>"""
-
-
 def build_index(posts: list[dict], all_posts: list[dict]) -> None:
     total_pages = max(1, -(-len(posts) // PAGE_SIZE))
     for page in range(1, total_pages + 1):
@@ -867,8 +913,7 @@ def build_index(posts: list[dict], all_posts: list[dict]) -> None:
         body += "\n" + pager(page, total_pages, path_for)
         canonical = "/" if page == 1 else f"/page/{page}/"
         page_title = SITE_TITLE if page == 1 else f"{SITE_TITLE} · {page}페이지"
-        board = market_board_html() + "\n" if page == 1 else ""
-        content = f"""{board}<main class="wrap main">
+        content = f"""<main class="wrap main">
   <div class="content">
 {body}
   </div>
