@@ -243,7 +243,6 @@ def call_gemini(prompt: str, attempt: int = 1) -> dict | None:
             "temperature": 0.85,
             "maxOutputTokens": 8192,
             "responseMimeType": "application/json",
-            "thinkingConfig": {"thinkingBudget": 0},
         },
     }
     request = urllib.request.Request(
