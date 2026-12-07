@@ -37,7 +37,8 @@ CONFIG = json.loads((BASE_DIR / "config.json").read_text(encoding="utf-8"))
 CATEGORY_NAMES = [c["name"] for c in CONFIG.get("categories", [])]
 
 API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
-MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+_RAW_MODEL = (os.environ.get("GEMINI_MODEL") or "").strip()
+MODEL = "gemini-3.5-flash-lite" if _RAW_MODEL in ("", "gemini-2.5-flash") else _RAW_MODEL
 FORCE = os.environ.get("FORCE", "").strip() == "1"
 API_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
