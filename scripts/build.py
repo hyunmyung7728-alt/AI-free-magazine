@@ -547,7 +547,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207i">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207j">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}
@@ -840,6 +840,34 @@ def market_widget() -> str:
           <button type="button" class="m-toggle-btn" id="m-toggle-btn" aria-expanded="false">더보기 ▾</button>
         </div>
       </section>
+      <div class="m-modal" id="m-chart-modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-modal-title">
+        <div class="m-modal-backdrop" id="m-modal-backdrop"></div>
+        <div class="m-modal-card">
+          <div class="m-modal-head">
+            <div>
+              <h4 class="m-modal-title" id="m-modal-title">-</h4>
+              <div class="m-modal-note" id="m-modal-note"></div>
+            </div>
+            <button type="button" class="m-modal-close" id="m-modal-close" aria-label="닫기">✕</button>
+          </div>
+          <div class="m-modal-stats">
+            <span class="m-modal-val" id="m-modal-val">-</span>
+            <span class="m-modal-chg" id="m-modal-chg"></span>
+            <span class="m-modal-hover" id="m-modal-hover"></span>
+          </div>
+          <div class="m-modal-tabs" id="m-modal-tabs">
+            <button type="button" class="m-tab" data-range="30">1개월</button>
+            <button type="button" class="m-tab" data-range="90">3개월</button>
+            <button type="button" class="m-tab" data-range="180">6개월</button>
+            <button type="button" class="m-tab is-active" data-range="365">1년</button>
+            <button type="button" class="m-tab" data-range="1825">5년</button>
+            <button type="button" class="m-tab" data-range="3650">10년</button>
+          </div>
+          <div class="m-modal-chart-wrap">
+            <svg class="m-modal-svg" id="m-modal-svg" viewBox="0 0 560 220" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
       <script>
       (function(){{
         var btn = document.getElementById("m-toggle-btn");
@@ -853,6 +881,9 @@ def market_widget() -> str:
           }});
         }}
         var refreshBtn = document.getElementById("m-refresh-btn");
+        var marketMap = {{}};
+        var activeId = null;
+        var activeDays = 365;
         function mkSpark(s, c){{
           if (!s || s.length < 2) return "";
           var lo = Math.min.apply(null, s), hi = Math.max.apply(null, s), sp = (hi - lo) || 1;
@@ -863,13 +894,114 @@ def market_widget() -> str:
           }}).join(" ");
           return '<polygon points="2.5,19 ' + pts + ' 65.5,19" fill="' + c + '" fill-opacity="0.12"/><polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
         }}
-        function fmtVal(it){{
-          var p = Number(it.price);
+        function fmtNum(v, it){{
+          var p = Number(v);
           var dec = it.decimals != null ? Number(it.decimals) : 2;
           var s = p.toLocaleString("en-US", {{minimumFractionDigits: dec, maximumFractionDigits: dec}});
           if (it.unit === "$") return "$" + s;
           return it.unit ? (s + it.unit) : s;
         }}
+        function fmtVal(it){{ return fmtNum(it.price, it); }}
+        function renderModalChart(){{
+          var it = marketMap[activeId];
+          if (!it) return;
+          document.getElementById("m-modal-title").textContent = it.name + (it.symbol ? " · " + it.symbol : "");
+          document.getElementById("m-modal-note").textContent = it.note || "";
+          document.getElementById("m-modal-val").textContent = it.price != null ? fmtVal(it) : "-";
+          var hist = it.history || [];
+          var cutoff = new Date(Date.now() - activeDays * 86400000).toISOString().slice(0, 10);
+          var pts = hist.filter(function(p){{ return p[0] >= cutoff; }});
+          if (pts.length < 2) pts = hist.slice(-Math.min(hist.length, 30));
+          var svg = document.getElementById("m-modal-svg");
+          var chgEl = document.getElementById("m-modal-chg");
+          var hoverEl = document.getElementById("m-modal-hover");
+          hoverEl.textContent = "차트에 마우스/손가락을 올리면 날짜별 수치를 볼 수 있어요";
+          if (pts.length < 2) {{
+            chgEl.textContent = "";
+            svg.innerHTML = '<text x="280" y="110" text-anchor="middle" fill="#64748b" font-size="13">장기 데이터를 불러오는 중입니다...</text>';
+            return;
+          }}
+          var first = pts[0][1], last = pts[pts.length - 1][1];
+          var diffPct = first ? ((last - first) / first) * 100 : 0;
+          var up = diffPct > 0.005, down = diffPct < -0.005;
+          var col = up ? "#dc2626" : (down ? "#2563eb" : "#64748b");
+          var arrow = up ? "▲" : (down ? "▼" : "−");
+          var labelMap = {{30: "1개월", 90: "3개월", 180: "6개월", 365: "1년", 1825: "5년", 3650: "10년"}};
+          chgEl.className = "m-modal-chg " + (up ? "m-up" : (down ? "m-down" : "m-flat"));
+          chgEl.textContent = (labelMap[activeDays] || "") + " " + arrow + " " + (diffPct >= 0 ? "+" : "") + diffPct.toFixed(2) + "%";
+
+          var vals = pts.map(function(p){{ return p[1]; }});
+          var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), sp = (hi - lo) || 1;
+          var padL = 12, padR = 548, padT = 16, padB = 186;
+          var coords = pts.map(function(p, i){{
+            var x = padL + (padR - padL) * (i / (pts.length - 1));
+            var y = padB - ((p[1] - lo) / sp) * (padB - padT);
+            return [x, y, p[0], p[1]];
+          }});
+          var poly = coords.map(function(c){{ return c[0].toFixed(1) + "," + c[1].toFixed(1); }}).join(" ");
+          var area = padL + "," + padB + " " + poly + " " + padR + "," + padB;
+          var midVal = (lo + hi) / 2;
+          var midDate = pts[Math.floor(pts.length / 2)][0];
+          svg.innerHTML =
+            '<line x1="' + padL + '" y1="' + padT + '" x2="' + padR + '" y2="' + padT + '" stroke="#e2e8f0" stroke-dasharray="3,3"/>' +
+            '<line x1="' + padL + '" y1="' + ((padT + padB)/2) + '" x2="' + padR + '" y2="' + ((padT + padB)/2) + '" stroke="#e2e8f0" stroke-dasharray="3,3"/>' +
+            '<line x1="' + padL + '" y1="' + padB + '" x2="' + padR + '" y2="' + padB + '" stroke="#cbd5e1"/>' +
+            '<text x="' + (padL + 2) + '" y="' + (padT + 11) + '" fill="#64748b" font-size="10.5">' + fmtNum(hi, it) + '</text>' +
+            '<text x="' + (padL + 2) + '" y="' + ((padT + padB)/2 - 4) + '" fill="#94a3b8" font-size="10">' + fmtNum(midVal, it) + '</text>' +
+            '<text x="' + (padL + 2) + '" y="' + (padB - 5) + '" fill="#64748b" font-size="10.5">' + fmtNum(lo, it) + '</text>' +
+            '<polygon points="' + area + '" fill="' + col + '" fill-opacity="0.12"/>' +
+            '<polyline points="' + poly + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<text x="' + padL + '" y="208" fill="#64748b" font-size="10.5">' + pts[0][0] + '</text>' +
+            '<text x="280" y="208" text-anchor="middle" fill="#94a3b8" font-size="10.5">' + midDate + '</text>' +
+            '<text x="' + padR + '" y="208" text-anchor="end" fill="#64748b" font-size="10.5">' + pts[pts.length - 1][0] + '</text>' +
+            '<line id="m-xhair" x1="0" y1="' + padT + '" x2="0" y2="' + padB + '" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>' +
+            '<circle id="m-xdot" cx="0" cy="0" r="4.5" fill="' + col + '" stroke="#fff" stroke-width="1.5" visibility="hidden"/>';
+          svg._coords = coords;
+          svg._item = it;
+        }}
+        function openModal(id){{
+          activeId = id;
+          var modal = document.getElementById("m-chart-modal");
+          modal.hidden = false;
+          document.body.style.overflow = "hidden";
+          renderModalChart();
+        }}
+        function closeModal(){{
+          document.getElementById("m-chart-modal").hidden = true;
+          document.body.style.overflow = "";
+        }}
+        document.getElementById("m-modal-close").addEventListener("click", closeModal);
+        document.getElementById("m-modal-backdrop").addEventListener("click", closeModal);
+        document.addEventListener("keydown", function(e){{ if (e.key === "Escape") closeModal(); }});
+        document.getElementById("m-modal-tabs").addEventListener("click", function(e){{
+          var t = e.target.closest(".m-tab");
+          if (!t) return;
+          activeDays = Number(t.getAttribute("data-range")) || 365;
+          document.querySelectorAll("#m-modal-tabs .m-tab").forEach(function(b){{ b.classList.toggle("is-active", b === t); }});
+          renderModalChart();
+        }});
+        var modalSvg = document.getElementById("m-modal-svg");
+        function onMove(clientX){{
+          if (!modalSvg._coords || !modalSvg._coords.length) return;
+          var rect = modalSvg.getBoundingClientRect();
+          var x = ((clientX - rect.left) / rect.width) * 560;
+          var best = modalSvg._coords[0], minD = 1e9;
+          modalSvg._coords.forEach(function(c){{ var d = Math.abs(c[0] - x); if (d < minD) {{ minD = d; best = c; }} }});
+          var xh = document.getElementById("m-xhair"), xd = document.getElementById("m-xdot");
+          if (xh && xd) {{
+            xh.setAttribute("x1", best[0].toFixed(1)); xh.setAttribute("x2", best[0].toFixed(1)); xh.setAttribute("visibility", "visible");
+            xd.setAttribute("cx", best[0].toFixed(1)); xd.setAttribute("cy", best[1].toFixed(1)); xd.setAttribute("visibility", "visible");
+          }}
+          document.getElementById("m-modal-hover").textContent = best[2] + " · " + fmtNum(best[3], modalSvg._item);
+        }}
+        modalSvg.addEventListener("mousemove", function(e){{ onMove(e.clientX); }});
+        modalSvg.addEventListener("touchmove", function(e){{ if (e.touches && e.touches[0]) onMove(e.touches[0].clientX); }}, {{passive: true}});
+        document.querySelectorAll(".m-row[data-mid]").forEach(function(row){{
+          row.setAttribute("tabindex", "0");
+          row.setAttribute("role", "button");
+          row.addEventListener("click", function(){{ openModal(row.getAttribute("data-mid")); }});
+          row.addEventListener("keydown", function(e){{ if (e.key === "Enter" || e.key === " ") {{ e.preventDefault(); openModal(row.getAttribute("data-mid")); }} }});
+        }});
         function refreshMarkets(){{
           if (refreshBtn) refreshBtn.classList.add("is-loading");
           var u = "{raw_url}?t=" + Date.now();
@@ -878,6 +1010,7 @@ def market_widget() -> str:
             var el = document.getElementById("market-updated");
             if (el && d.updated_at) el.textContent = d.updated_at.replace(" KST", "");
             d.items.forEach(function(it){{
+              marketMap[it.id] = it;
               var row = document.querySelector('[data-mid="' + it.id + '"]');
               if (!row || it.price == null) return;
               var pct = Number(it.change_pct || 0);
@@ -900,6 +1033,7 @@ def market_widget() -> str:
               var svg = row.querySelector(".m-spark");
               if (svg && it.series) svg.innerHTML = mkSpark(it.series, col);
             }});
+            if (activeId && !document.getElementById("m-chart-modal").hidden) renderModalChart();
           }}).catch(function(){{}}).finally(function(){{
             if (refreshBtn) setTimeout(function(){{ refreshBtn.classList.remove("is-loading"); }}, 320);
           }});

@@ -59,21 +59,48 @@ RATING_KO = {
 }
 
 
-def fetch_quote(symbol: str) -> tuple[float | None, float | None, list[float]]:
+def fetch_quote(symbol: str) -> tuple[float | None, float | None, list[float], list[list]]:
     q = urllib.parse.quote(symbol, safe="")
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=1mo&interval=1d"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    url_1y = f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=1y&interval=1d"
+    req = urllib.request.Request(url_1y, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=10) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     result = data["chart"]["result"][0]
     meta = result["meta"]
     price = meta.get("regularMarketPrice")
-    closes = [round(float(c), 4) for c in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
+    timestamps = result.get("timestamp") or []
+    raw_closes = result.get("indicators", {}).get("quote", [{}])[0].get("close") or []
+    daily = []
+    for ts, c in zip(timestamps, raw_closes):
+        if c is not None:
+            d_str = datetime.fromtimestamp(int(ts), KST).strftime("%Y-%m-%d")
+            daily.append([d_str, round(float(c), 4)])
+    closes = [p[1] for p in daily]
     prev = closes[-2] if len(closes) >= 2 else meta.get("chartPreviousClose")
     series = closes[-14:]
     if price is not None and (not series or abs(series[-1] - float(price)) > 1e-6):
         series = (series + [round(float(price), 4)])[-14:]
-    return price, prev, series
+
+    # Also fetch 10-year weekly history for 5Y / 10Y trend tabs
+    older = []
+    try:
+        url_10y = f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=10y&interval=1wk"
+        req10 = urllib.request.Request(url_10y, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req10, timeout=10) as resp10:
+            d10 = json.loads(resp10.read().decode("utf-8"))
+        r10 = d10["chart"]["result"][0]
+        ts10 = r10.get("timestamp") or []
+        cl10 = r10.get("indicators", {}).get("quote", [{}])[0].get("close") or []
+        first_daily = daily[0][0] if daily else "9999-99-99"
+        for ts, c in zip(ts10, cl10):
+            if c is not None:
+                d_str = datetime.fromtimestamp(int(ts), KST).strftime("%Y-%m-%d")
+                if d_str < first_daily:
+                    older.append([d_str, round(float(c), 4)])
+    except Exception:
+        pass
+
+    return price, prev, series, older + daily
 
 
 def fetch_fear_greed() -> dict:
@@ -96,7 +123,11 @@ def fetch_fear_greed() -> dict:
     diff = round(score - prev, 1)
     pct = round((diff / prev) * 100.0, 2) if prev else 0.0
     hist = data.get("fear_and_greed_historical", {}).get("data") or []
-    series = [round(float(p["y"]), 1) for p in hist[-14:] if "y" in p]
+    history = [
+        [datetime.fromtimestamp(float(p["x"]) / 1000.0, KST).strftime("%Y-%m-%d"), round(float(p["y"]), 1)]
+        for p in hist if "x" in p and "y" in p
+    ]
+    series = [p[1] for p in history[-14:]]
     return {
         "id": "fear_greed",
         "group": "local",
@@ -111,6 +142,7 @@ def fetch_fear_greed() -> dict:
         "badge": rating_ko,
         "rating": rating,
         "series": series,
+        "history": history,
     }
 
 
@@ -127,7 +159,7 @@ def main() -> int:
     for ind in YAHOO_INDICATORS:
         item = dict(ind)
         try:
-            price, prev, series = fetch_quote(ind["symbol"])
+            price, prev, series, history = fetch_quote(ind["symbol"])
             if price is not None:
                 item["price"] = round(float(price), ind["decimals"])
                 if prev:
@@ -139,6 +171,7 @@ def main() -> int:
                     item["change"] = 0.0
                     item["change_pct"] = 0.0
                 item["series"] = series
+                item["history"] = history
             else:
                 raise ValueError("missing price")
         except Exception as exc:
@@ -148,6 +181,7 @@ def main() -> int:
             item["change"] = old_item.get("change", 0.0)
             item["change_pct"] = old_item.get("change_pct", 0.0)
             item["series"] = old_item.get("series", [])
+            item["history"] = old_item.get("history", [])
         items.append(item)
 
     try:
