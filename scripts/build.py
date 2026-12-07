@@ -27,6 +27,7 @@ import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 POSTS_DIR = BASE_DIR / "posts"
@@ -1047,6 +1048,7 @@ def build_static_pages(posts: list[dict]) -> None:
 {sidebar(posts)}
 </main>"""
 
+    contact_href = f"mailto:{CONTACT_EMAIL}?subject=" + quote(f"{SITE_TITLE} 문의")
     contact = f"""<main class="wrap main">
   <div class="content">
     <div class="page">
@@ -1054,7 +1056,7 @@ def build_static_pages(posts: list[dict]) -> None:
       <p class="page-lead">보도자료, 제보, 오류 정정, 광고·제휴 문의를 모두 이메일로 받습니다. 영업일 기준 2일 이내에 답변드립니다.</p>
 
       <div class="info-grid">
-        <div class="info-box"><div class="k">이메일</div><div class="v"><a href="mailto:{esc(CONTACT_EMAIL)}?subject={esc(SITE_TITLE)}%20문의">{esc(CONTACT_EMAIL)}</a></div></div>
+        <div class="info-box"><div class="k">이메일</div><div class="v"><a href="{esc(contact_href)}">{esc(CONTACT_EMAIL)}</a></div></div>
         <div class="info-box"><div class="k">답변 시간</div><div class="v">영업일 기준 2일 이내</div></div>
       </div>
 
@@ -1101,9 +1103,11 @@ def build_feeds(posts: list[dict]) -> None:
     urls = [("/", posts[0]["date"] if posts else now_kst())]
     urls += [(f"/posts/{p['slug']}/", p["date"]) for p in posts]
     for c in CATEGORIES:
-        urls.append((f"/category/{c['slug']}/", posts[0]["date"] if posts else now_kst()))
+        cat_posts = [p for p in posts if p["category"]["name"] == c["name"]]
+        urls.append((f"/category/{c['slug']}/", cat_posts[0]["date"] if cat_posts else now_kst()))
+    static_updated = datetime.strptime(SITE_BUILD_DATE, "%Y-%m-%d").replace(tzinfo=KST)
     for static in ("/about/", "/privacy/", "/contact/"):
-        urls.append((static, now_kst()))
+        urls.append((static, static_updated))
     entries = "\n".join(
         f"""  <url>
     <loc>{esc(abs_url(path))}</loc>
