@@ -241,6 +241,7 @@ category 는 다음 중 하나만: {categories}
   "summary": "목록에 노출될 2문장 요약 (120~170자)",
   "tags": ["태그1", "태그2", "태그3", "태그4"],
   "cover_theme": "security | ai-software | datacenter | semiconductor | economy-trade | mobile-ai 중 가장 어울리는 1개",
+  "image_prompt": "Editorial tech/business magazine photography representing this specific article topic, 16:9 widescreen, cinematic studio lighting, ultra sharp, no text, no words, no letters",
   "body": "마크다운 본문 (## 핵심 요약 ... ## 시장 및 산업에 미치는 시사점 ... ## 개인과 투자자가 주목할 포인트 ... ## 한줄평 포함)"
 }}"""
 
@@ -344,9 +345,51 @@ def existing_titles() -> list[str]:
     return titles
 
 
+def recent_images(limit: int = 10) -> set[str]:
+    used: set[str] = set()
+    for p in sorted(POSTS_DIR.glob("*.md"), reverse=True)[:limit]:
+        try:
+            head = p.read_text(encoding="utf-8")[:700]
+        except OSError:
+            continue
+        m = re.search(r'^image:\s*["\']?([^"\'\n]+)', head, re.M)
+        if m and m.group(1).strip():
+            used.add(m.group(1).strip())
+        else:
+            used.add(f"/assets/covers/{p.stem}.png")
+    return used
+
+
+def generate_cover_image(image_prompt: str, out_path: Path) -> bool:
+    if not API_KEY or not image_prompt:
+        return False
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key={API_KEY}"
+    body = json.dumps({
+        "contents": [{"parts": [{"text": image_prompt}]}],
+        "generationConfig": {"responseModalities": ["IMAGE"]},
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+        for cand in res.get("candidates", []):
+            for part in cand.get("content", {}).get("parts", []):
+                inline = part.get("inlineData") or part.get("inline_data")
+                if inline and inline.get("data"):
+                    import base64
+                    out_path.parent.mkdir(parents=True, exist_ok=True)
+                    out_path.write_bytes(base64.b64decode(inline["data"]))
+                    log(f"  · 전용 커버 이미지 생성 완료: {out_path.name}")
+                    return True
+    except Exception as exc:
+        log(f"  · 전용 커버 이미지 생성 건너뜀 ({exc})")
+    return False
+
+
 def write_post(data: dict, today: datetime) -> Path:
     slug = str(data["slug"]).strip()[:60].strip("-")
-    path = POSTS_DIR / f"{today.strftime('%Y-%m-%d')}-{slug}.md"
+    stem = f"{today.strftime('%Y-%m-%d')}-{slug}"
+    path = POSTS_DIR / f"{stem}.md"
     title = str(data["title"]).strip().replace('"', "'")
     summary = str(data["summary"]).strip().replace("\n", " ")
     tags = [str(t).strip() for t in (data.get("tags") or [])][:6]
@@ -360,8 +403,20 @@ def write_post(data: dict, today: datetime) -> Path:
         "economy-trade": "/assets/covers/2026-12-04-tariffs-supply-chain-korea.png",
         "mobile-ai": "/assets/covers/2026-12-03-ondevice-ai-data-sovereignty.png",
     }
-    cover_theme = str(data.get("cover_theme") or "").strip().lower()
-    image_path = COVER_MAP.get(cover_theme, "/assets/covers/2026-12-07-ai-agent-software-pricing.png")
+    cover_file = BASE_DIR / "assets" / "covers" / f"{stem}.png"
+    image_prompt = str(data.get("image_prompt") or "").strip()
+    if generate_cover_image(image_prompt, cover_file):
+        image_path = f"/assets/covers/{stem}.png"
+    else:
+        used = recent_images(10)
+        cover_theme = str(data.get("cover_theme") or "").strip().lower()
+        preferred = COVER_MAP.get(cover_theme, "")
+        if preferred and preferred not in used:
+            image_path = preferred
+        else:
+            all_covers = [f"/assets/covers/{p.name}" for p in sorted((BASE_DIR / "assets" / "covers").glob("*.png"))]
+            unused = [c for c in all_covers if c not in used]
+            image_path = unused[0] if unused else (preferred or "/assets/covers/2026-12-07-ai-agent-software-pricing.png")
 
     frontmatter = [
         "---",

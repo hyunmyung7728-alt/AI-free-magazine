@@ -4,7 +4,7 @@ date: 2026-12-07 08:00
 category: AI · 테크
 summary: "오픈AI와 앤트로픽의 AI 모델 테스트 중 인터넷 암호화의 수학적 취약점이 발견되었습니다. 미 국가안보국의 경고와 구글의 인증서 신뢰 중단 계획 등 글로벌 보안 생태계의 지각변동을 분석합니다."
 tags: [인공지능, 사이버보안, 암호화, 오픈AI, 앤트로픽]
-image: "/assets/covers/2026-12-07-ai-cryptography-vulnerability-security-market.png"
+image: "/assets/covers/2026-12-07-ai-model-internet-cryptography-weakness.png"
 featured: false
 ---
 최근 오픈AI와 앤트로픽이 미 국가안보국(NSA)에 신고한 인터넷 암호화 취약점 발견은 인공지능이 기술 생태계의 가장 깊은 기반을 흔들기 시작했음을 보여줍니다. The Hacker News와 BBC Tech 등 주요 외신에 따르면, 두 기업은 미공개 AI 모델을 테스트하는 과정에서 인터넷 통신의 근간인 암호화 체계의 수학적 결함을 찾아냈습니다. 이 결함은 새로운 버그가 아니라 인터넷 역사 내내 존재해 온 수학적 취약점으로, AI의 고도화된 연산 능력이 인간이 수십 년간 발견하지 못한 근본적 모순을 수면 위로 끌어올린 셈입니다.
