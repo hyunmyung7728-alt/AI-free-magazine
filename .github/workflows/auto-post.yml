@@ -43,7 +43,7 @@ jobs:
       - name: Check GEMINI_API_KEY
         id: key
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.PICKLE }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::notice title=GEMINI_API_KEY 없음::저장소 Settings → Secrets and variables → Actions 에 GEMINI_API_KEY 를 추가하면 매일 자동 발행이 시작됩니다."
@@ -59,7 +59,7 @@ jobs:
         id: generate
         if: steps.key.outputs.present == 'true'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.PICKLE }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
           FORCE: ${{ inputs.force && '1' || '0' }}
         run: python scripts/generate_post.py
