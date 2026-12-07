@@ -99,11 +99,11 @@ def now_kst() -> datetime:
 
 
 def kdate(dt: datetime) -> str:
-    return f"{dt.year}년 {dt.month}월 {dt.day}일"
+    return f"{dt.year}년 {dt.month}월 {dt.day}일 {dt.strftime('%H:%M')}"
 
 
 def kdate_short(dt: datetime) -> str:
-    return f"{dt.month}월 {dt.day}일"
+    return f"{dt.month}월 {dt.day}일 {dt.strftime('%H:%M')}"
 
 
 # --------------------------------------------------------------------------

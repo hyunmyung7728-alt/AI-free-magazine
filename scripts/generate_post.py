@@ -127,7 +127,7 @@ def strip_tags(text: str) -> str:
     return text.strip()
 
 
-def collect_headlines(max_age_hours: int = 48) -> list[dict]:
+def collect_headlines(max_age_hours: int = 16) -> list[dict]:
     now = datetime.now(timezone.utc)
     collected: list[dict] = []
     seen_titles: set[str] = set()
@@ -216,12 +216,18 @@ def build_prompt(headlines: list[dict]) -> str:
     headline_block = "\n".join(lines) if lines else "(수집된 헤드라인이 없습니다. 최근 산업 구조 변화 중 한 가지 주제를 직접 골라 쓰세요.)"
     categories = " / ".join(CATEGORY_NAMES) if CATEGORY_NAMES else "AI · 테크 / 글로벌 경제 / 시장 분석"
 
-    return f"""오늘의 후보 헤드라인입니다.
+    recent_titles = existing_titles()[:6]
+    recent_block = "\n".join(f"- {t}" for t in recent_titles) if recent_titles else "(없음)"
+
+    return f"""최근 이미 발행된 글 (이 주제들과 겹치지 않는 새로운 이슈를 고르세요):
+{recent_block}
+
+오늘의 최신 후보 헤드라인입니다 (최신순·매체별 혼합):
 
 {headline_block}
 
-위 흐름 중에서 **구조적으로 가장 의미 있는 주제 하나**를 골라, 독자가 바로 쓸 수 있는 분석 글 한 편을 쓰세요.
-단순 뉴스 요약이 아니라 '왜 지금 이것이 중요한가 → 산업에 어떤 변화가 오는가 → 무엇을 지켜볼 것인가'의 순서로 전개하세요.
+위 목록 중 **가장 최근(오늘·방금 올라온)에 화제가 되고 독자·투자자의 조회수와 관심이 높을 만한 핫한 주제 하나**를 우선 골라 분석 글 한 편을 쓰세요.
+단순 뉴스 요약이 아니라 '왜 지금 이것이 핫한가 → 산업·시장에 어떤 변화가 오는가 → 무엇을 지켜볼 것인가'의 순서로 전개하세요.
 특정 기사의 문장을 그대로 옮기지 말고, 여러 헤드라인을 관통하는 하나의 논점으로 재구성하세요.
 확인할 수 없는 수치는 쓰지 말고, 필요하면 '업계 추정'처럼 불확실성을 표시하세요.
 
