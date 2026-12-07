@@ -524,7 +524,7 @@ def ad_block(slot: str, inline: bool = False) -> str:
         return f'<div class="{css}"><span>AD</span></div>'
     return (
         f'<ins class="adsbygoogle" style="display:block" data-ad-client="{esc(ADSENSE)}" '
-        f'data-ad-slot="{esc(slot)}" data-ad-format="auto" data-fullwidthresponsive="true"></ins>\n'
+        f'data-ad-slot="{esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>\n'
         "<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>"
     )
 
