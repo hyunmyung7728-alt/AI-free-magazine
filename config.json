@@ -1,13 +1,13 @@
 {
-  "site_title": "AI Free Magazine",
+  "site_title": "Global Free Magazine",
   "site_tagline": "출퇴근길 AI · 글로벌 경제 · 테크 브리핑",
   "site_description": "출근길(아침 6시)과 퇴근길(저녁 5시), 하루 두 번 AI·글로벌 경제·테크의 핵심 흐름을 정리해 전하는 인사이트 매거진입니다.",
-  "base_url": "https://hyunmyung7728-alt.github.io/AI-free-magazine",
-  "base_path": "/AI-free-magazine",
+  "base_url": "https://hyunmyung7728-alt.github.io/global-free-magazine",
+  "base_path": "/global-free-magazine",
   "adsense_client": "",
   "adsense_slot_sidebar": "",
   "adsense_slot_article": "",
-  "author": "AI Free Magazine",
+  "author": "Global Free Magazine",
   "contact_email": "hyunmyung7728@gmail.com",
   "categories": [
     {

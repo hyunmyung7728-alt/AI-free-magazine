@@ -1,9 +1,9 @@
-# AI Free Magazine
+# Global Free Magazine
 
 AI · 글로벌 경제 · 테크 인사이트를 매일 두 번(06:00 · 17:00) 정리하는 정적 블로그입니다.
 The Hacker News 류의 2단 뉴스 피드 레이아웃을 한국어 본문에 맞게 다듬었습니다.
 
-- 사이트: <https://hyunmyung7728-alt.github.io/AI-free-magazine/>
+- 사이트: <https://hyunmyung7728-alt.github.io/global-free-magazine/>
 - 글 원본: `posts/*.md`
 - 빌드: `python3 scripts/build.py` → `_site/`
 - 배포: GitHub Actions → GitHub Pages (`.github/workflows/deploy.yml`)
@@ -56,7 +56,7 @@ featured: false  # true 면 사이드바 '인기 글' 상단에 노출
 | `site_title` / `site_tagline` | 헤더에 표시되는 이름과 부제 |
 | `site_description` | 사이트 설명(검색·SNS 미리보기) |
 | `base_url` | 공개 주소. 커스텀 도메인 연결 시 이 값을 바꿉니다 |
-| `base_path` | 하위 경로. `AI-free-magazine` 저장소는 `/AI-free-magazine`, 커스텀 도메인은 `""` |
+| `base_path` | 하위 경로. `global-free-magazine` 저장소는 `/global-free-magazine`, 커스텀 도메인은 `""` |
 | `adsense_client` | AdSense 승인 후 `ca-pub-...` 입력 (비우면 광고 없음) |
 | `adsense_slot_sidebar` / `adsense_slot_article` | 광고 단위 슬롯 ID (선택) |
 | `contact_email` | 문의·개인정보처리방침에 표시되는 이메일 |
@@ -81,7 +81,7 @@ scripts/generate_post.py  Gemini + RSS 자동 발행
 ```bash
 python3 scripts/build.py
 python3 -m http.server -d _site 8000
-# http://localhost:8000/AI-free-magazine/  ← base_path 때문에 하위 경로로 열립니다
+# http://localhost:8000/global-free-magazine/  ← base_path 때문에 하위 경로로 열립니다
 ```
 
 로컬에서 루트로 열고 싶으면 `config.json` 의 `base_path` 를 임시로 `""` 로 바꿔 빌드하세요.

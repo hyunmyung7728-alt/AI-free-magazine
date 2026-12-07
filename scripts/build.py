@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""AI Free Magazine — 정적 사이트 생성기 (Python 3 표준 라이브러리 전용).
+"""Global Free Magazine — 정적 사이트 생성기 (Python 3 표준 라이브러리 전용).
 
 posts/*.md 의 frontmatter + 마크다운 본문을 읽어 _site/ 아래에 완성된 정적
 사이트를 만듭니다. 외부 패키지가 필요 없어 GitHub Actions 어디서나 그대로
@@ -64,7 +64,7 @@ CONFIG = load_config()
 SITE_TITLE = CONFIG["site_title"]
 SITE_TAGLINE = CONFIG.get("site_tagline", "")
 SITE_DESC = CONFIG.get("site_description", SITE_TAGLINE)
-SITE_URL = CONFIG["base_url"].rstrip("/")          # 예: https://id.github.io/AI-free-magazine
+SITE_URL = CONFIG["base_url"].rstrip("/")          # 예: https://id.github.io/global-free-magazine
 BASE_PATH = (CONFIG.get("base_path") or "").rstrip("/")   # GitHub Pages 하위 경로
 AUTHOR = CONFIG.get("author", SITE_TITLE)
 CONTACT_EMAIL = CONFIG.get("contact_email", "")
@@ -448,7 +448,7 @@ def cover_svg(post: dict) -> str:
 """
 
 
-DEFAULT_COVER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 275" role="img" aria-label="AI Free Magazine">
+DEFAULT_COVER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 275" role="img" aria-label="Global Free Magazine">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#2b3781"/>
@@ -462,7 +462,7 @@ DEFAULT_COVER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 275"
   <rect width="440" height="275" fill="url(#grid)"/>
   <circle cx="352" cy="84" r="98" fill="#6d5ef5" opacity=".22"/>
   <circle cx="352" cy="84" r="54" fill="#ffffff" opacity=".08"/>
-  <text x="34" y="140" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="-.04em">AI Free Magazine</text>
+  <text x="34" y="140" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="-.04em">Global Free Magazine</text>
   <text x="35" y="170" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="12" font-weight="600" fill="#b9c0e8" letter-spacing=".12em">AI · GLOBAL ECONOMY · TECH</text>
 </svg>
 """
@@ -708,7 +708,7 @@ def sidebar(posts: list[dict]) -> str:
 {trending_widget(posts)}
 {category_widget(posts)}
       <section class="widget">
-        <div class="widget-head"><h3 class="widget-title">AI Free Magazine</h3></div>
+        <div class="widget-head"><h3 class="widget-title">Global Free Magazine</h3></div>
         <div class="widget-body">
           <p class="widget-note">출근길(오전 6시)과 퇴근길(오후 5시), AI·글로벌 경제·테크의 구조적 변화를 하루 두 번 정리합니다. 광고와 제휴는 편집에 영향을 주지 않습니다.</p>
           <a class="btn" href="{esc(site_path('/about/'))}">편집 원칙 보기</a>
@@ -953,10 +953,10 @@ def build_static_pages(posts: list[dict]) -> None:
   <div class="content">
     <div class="page">
       <h1 class="page-title">소개</h1>
-      <p class="page-lead">{esc(SITE_TAGLINE)} — AI Free Magazine은 출근길과 퇴근길에 맞춰 매일 두 번(06:00 · 17:00) AI, 글로벌 경제, 테크 산업의 핵심 변화를 정리하는 인사이트 매거진입니다.</p>
+      <p class="page-lead">{esc(SITE_TAGLINE)} — Global Free Magazine은 출근길과 퇴근길에 맞춰 매일 두 번(06:00 · 17:00) AI, 글로벌 경제, 테크 산업의 핵심 변화를 정리하는 인사이트 매거진입니다.</p>
 
       <h2>무엇을 다루나요</h2>
-      <p>AI Free Magazine은 세 가지 축으로 글을 씁니다. 첫째, <strong>AI · 테크</strong> — 모델과 에이전트, 반도체, 클라우드, 개발 도구가 실제 사업과 일의 방식을 어떻게 바꾸는지. 둘째, <strong>글로벌 경제</strong> — 금리와 환율, 무역과 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지. 셋째, <strong>시장 분석</strong> — 밸류체인과 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지.</p>
+      <p>Global Free Magazine은 세 가지 축으로 글을 씁니다. 첫째, <strong>AI · 테크</strong> — 모델과 에이전트, 반도체, 클라우드, 개발 도구가 실제 사업과 일의 방식을 어떻게 바꾸는지. 둘째, <strong>글로벌 경제</strong> — 금리와 환율, 무역과 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지. 셋째, <strong>시장 분석</strong> — 밸류체인과 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지.</p>
 
       <h2>어떻게 쓰나요</h2>
       <p>매일 아침 국내외 주요 테크·경제 뉴스의 헤드라인을 수집하고, 그중 구조적으로 의미 있는 주제 하나를 골라 분석합니다. 초안 작성에는 AI를 활용하지만, 게시 전 사람이 사실관계와 표현을 검토합니다. 숫자와 인용은 원문 출처를 확인한 뒤에만 쓰고, 확인되지 않은 수치는 추정임을 밝힙니다.</p>
