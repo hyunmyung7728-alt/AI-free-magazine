@@ -1,0 +1,89 @@
+name: Daily auto post
+
+on:
+  schedule:
+    # 매일 07:00 KST (22:00 UTC 전날)
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "오늘 글을 이미 발행했어도 새로 생성할지 여부"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: auto-post
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate daily post
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      created: ${{ steps.generate.outputs.created }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check GEMINI_API_KEY
+        id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::notice title=GEMINI_API_KEY 없음::저장소 Settings → Secrets and variables → Actions 에 GEMINI_API_KEY 를 추가하면 매일 자동 발행이 시작됩니다."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "### 자동 발행 대기 중" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "\`GEMINI_API_KEY\` 시크릿이 없어 오늘은 발행을 건너뜁니다. 시크릿을 추가하면 다음 실행부터 글이 생성됩니다." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate post with Gemini
+        id: generate
+        if: steps.key.outputs.present == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+        run: python scripts/generate_post.py
+
+      - name: Commit and push
+        if: steps.generate.outputs.created == 'true'
+        run: |
+          git config user.name "ai-free-market-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts
+          if git diff --cached --quiet; then
+            echo "커밋할 변경이 없습니다."
+            exit 0
+          fi
+          git commit -m "post: $(date -u +%F) 자동 발행"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  deploy:
+    name: Deploy new post
+    needs: generate
+    if: needs.generate.outputs.created == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
