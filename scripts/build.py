@@ -423,45 +423,27 @@ def wrap_title(title: str, width: int = 13, max_lines: int = 2) -> list[str]:
 
 def cover_svg(post: dict) -> str:
     base = post["category"].get("color", "#3b35ae")
-    top = mix(base, "#ffffff", 0.12)
-    bottom = mix(base, "#0b1030", 0.55)
-    accent = mix(base, "#ffffff", 0.55)
-    label = esc(post["category"]["name"])
-    title_lines = wrap_title(post["title"])
-    tspans = "".join(
-        f'<tspan x="34" dy="{0 if idx == 0 else 40}">{esc(line)}</tspan>'
-        for idx, line in enumerate(title_lines)
-    )
+    top = mix(base, "#0f172a", 0.55)
+    bottom = mix(base, "#060919", 0.85)
+    accent = mix(base, "#60a5fa", 0.45)
     seed = sum(ord(c) for c in post["slug"])
-    cx = 330 + seed % 70
-    cy = 58 + seed % 40
+    cx = 310 + seed % 80
+    cy = 72 + seed % 50
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 275" role="img" aria-label="{esc(post['title'])}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="{top}"/>
       <stop offset="1" stop-color="{bottom}"/>
     </linearGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#02040f" stop-opacity=".55"/>
-    </linearGradient>
-    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
-      <path d="M26 0H0V26" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="1"/>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="1"/>
     </pattern>
   </defs>
   <rect width="440" height="275" fill="url(#bg)"/>
   <rect width="440" height="275" fill="url(#grid)"/>
-  <circle cx="{cx}" cy="{cy}" r="96" fill="#ffffff" opacity=".07"/>
+  <circle cx="{cx}" cy="{cy}" r="110" fill="{accent}" opacity=".16"/>
   <circle cx="{cx}" cy="{cy}" r="58" fill="#ffffff" opacity=".06"/>
-  <circle cx="402" cy="232" r="120" fill="{accent}" opacity=".12"/>
-  <path d="M0 205 L440 118 L440 275 L0 275 Z" fill="url(#fade)"/>
-  <g font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
-    <rect x="30" y="28" width="86" height="24" rx="4" fill="#ffffff" opacity=".16"/>
-    <text x="42" y="45" font-size="12" font-weight="700" fill="#ffffff" letter-spacing=".02em">{label}</text>
-    <text x="34" y="132" font-size="29" font-weight="800" fill="#ffffff" letter-spacing="-.03em">{tspans}</text>
-    <text x="36" y="248" font-size="10.5" font-weight="700" fill="#ffffff" opacity=".7" letter-spacing=".16em">AI 자유시장</text>
-    <text x="404" y="248" font-size="10" font-weight="600" fill="#ffffff" opacity=".55" text-anchor="end">{post['date'].year}</text>
-  </g>
+  <path d="M0 215 Q140 165 260 190 T440 140 L440 275 L0 275 Z" fill="{accent}" opacity=".18"/>
 </svg>
 """
 
@@ -620,8 +602,18 @@ def layout(
 # 목록 / 사이드바 조각
 # --------------------------------------------------------------------------
 
+def post_cover(post: dict) -> str:
+    if post["image"]:
+        img = post["image"]
+        return img if img.startswith(("http://", "https://", "/")) else "/" + img
+    for ext in ("png", "jpg", "jpeg", "webp"):
+        if (ASSETS_DIR / "covers" / f"{post['slug']}.{ext}").exists():
+            return f"/assets/covers/{post['slug']}.{ext}"
+    return f"/assets/covers/{post['slug']}.svg"
+
+
 def thumbnail(post: dict, css: str) -> str:
-    src = post["image"] or f"/assets/covers/{post['slug']}.svg"
+    src = post_cover(post)
     return (
         f'<span class="{css}"><img src="{esc(site_path(src))}" alt="" loading="lazy" '
         'width="220" height="138"></span>'
@@ -632,7 +624,7 @@ def feed_item(post: dict) -> str:
     url = site_path(f"/posts/{post['slug']}/")
     return f"""      <article class="feed-item">
         <a class="feed-thumb" href="{esc(url)}" aria-hidden="true" tabindex="-1">
-          <img src="{esc(site_path(post['image'] or f"/assets/covers/{post['slug']}.svg"))}" alt="" loading="lazy" width="220" height="138">
+          <img src="{esc(site_path(post_cover(post)))}" alt="" loading="lazy" width="220" height="138">
         </a>
         <div class="feed-body">
           <h2 class="feed-title"><a href="{esc(url)}">{esc(post['title'])}</a></h2>
@@ -657,7 +649,7 @@ def trending_widget(posts: list[dict]) -> str:
     items = "\n".join(
         f"""          <li class="trend-item">
             <a class="trend-link" href="{esc(site_path(f'/posts/{p["slug"]}/'))}">
-              <span class="trend-thumb"><img src="{esc(site_path(p['image'] or f'/assets/covers/{p["slug"]}.svg'))}" alt="" loading="lazy"></span>
+              <span class="trend-thumb"><img src="{esc(site_path(post_cover(p)))}" alt="" loading="lazy"></span>
               <span class="trend-title">{esc(p['title'])}</span>
             </a>
           </li>"""
@@ -848,7 +840,7 @@ def build_posts(posts: list[dict]) -> None:
         if related:
             cards = "\n".join(
                 f"""          <a class="related-card" href="{esc(site_path(f'/posts/{r["slug"]}/'))}">
-            <img src="{esc(site_path(r['image'] or f'/assets/covers/{r["slug"]}.svg'))}" alt="" loading="lazy">
+            <img src="{esc(site_path(post_cover(r)))}" alt="" loading="lazy">
             <span class="body">
               <span class="cat">{esc(r['category']['name'])}</span>
               <span class="title">{esc(r['title'])}</span>
@@ -882,8 +874,8 @@ def build_posts(posts: list[dict]) -> None:
                 f'<span class="tag">#{esc(t)}</span>' for t in post["tags"]
             ) + "</div>"
 
-        hero = post["image"] or f"/assets/covers/{post['slug']}.svg"
-        og_image = post["image"] or "/assets/default-cover.png"
+        hero = post_cover(post)
+        og_image = post_cover(post) if post_cover(post).endswith((".png", ".jpg", ".jpeg", ".webp")) else "/assets/default-cover.png"
         inline_ad = ad_block(ADSENSE_SLOT_ARTICLE, inline=True)
         jsonld = json.dumps(
             {
@@ -1192,10 +1184,16 @@ def main() -> None:
     (OUT_DIR / "assets" / "favicon.svg").write_text(FAVICON, encoding="utf-8")
     (OUT_DIR / "assets" / "default-cover.svg").write_text(DEFAULT_COVER, encoding="utf-8")
 
-    # 글별 커버 SVG
+    # 정적 커버 이미지(PNG/JPG) 복사 및 미지정 글 SVG 폴백
     covers_dir = OUT_DIR / "assets" / "covers"
     covers_dir.mkdir(parents=True, exist_ok=True)
+    if (ASSETS_DIR / "covers").exists():
+        for item in (ASSETS_DIR / "covers").iterdir():
+            if item.is_file():
+                shutil.copy2(item, covers_dir / item.name)
     for post in posts:
+        if not post_cover(post).endswith(".svg"):
+            continue
         (covers_dir / f"{post['slug']}.svg").write_text(cover_svg(post), encoding="utf-8")
 
     build_index(posts, posts)

@@ -534,8 +534,8 @@ img { max-width: 100%; display: block; }
   font-weight: 500;
 }
 
-.article-hero { margin: 0 0 24px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
-.article-hero img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.article-hero { margin: 0 0 24px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #0f172a; }
+.article-hero img { width: 100%; height: auto; display: block; }
 
 .article-ad { margin: 0 0 24px; }
 

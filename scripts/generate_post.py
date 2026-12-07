@@ -231,6 +231,7 @@ category 는 다음 중 하나만: {categories}
   "category": "{CATEGORY_NAMES[0] if CATEGORY_NAMES else 'AI · 테크'}",
   "summary": "목록에 노출될 2문장 요약 (120~170자)",
   "tags": ["태그1", "태그2", "태그3", "태그4"],
+  "cover_theme": "security | ai-software | datacenter | semiconductor | economy-trade | mobile-ai 중 가장 어울리는 1개",
   "body": "마크다운 본문 (## 핵심 요약 ... ## 시장 및 산업에 미치는 시사점 ... ## 개인과 투자자가 주목할 포인트 ... ## 한줄평 포함)"
 }}"""
 
@@ -342,6 +343,17 @@ def write_post(data: dict, today: datetime) -> Path:
     tags = [str(t).strip() for t in (data.get("tags") or [])][:6]
     body = str(data["body"]).strip()
 
+    COVER_MAP = {
+        "security": "/assets/covers/2026-12-07-ai-cryptography-vulnerability-security-market.png",
+        "ai-software": "/assets/covers/2026-12-07-ai-agent-software-pricing.png",
+        "datacenter": "/assets/covers/2026-12-06-ai-capex-liquidity-2027.png",
+        "semiconductor": "/assets/covers/2026-12-05-hbm-memory-contract-cycle.png",
+        "economy-trade": "/assets/covers/2026-12-04-tariffs-supply-chain-korea.png",
+        "mobile-ai": "/assets/covers/2026-12-03-ondevice-ai-data-sovereignty.png",
+    }
+    cover_theme = str(data.get("cover_theme") or "").strip().lower()
+    image_path = COVER_MAP.get(cover_theme, "/assets/covers/2026-12-07-ai-agent-software-pricing.png")
+
     frontmatter = [
         "---",
         f'title: "{title}"',
@@ -349,6 +361,7 @@ def write_post(data: dict, today: datetime) -> Path:
         f"category: {data['category']}",
         f'summary: "{summary}"',
         f"tags: [{', '.join(tags)}]",
+        f'image: "{image_path}"',
         "featured: false",
         "---",
         "",
