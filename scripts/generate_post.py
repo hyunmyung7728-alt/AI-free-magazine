@@ -48,25 +48,28 @@ USER_AGENT = (
 )
 
 FEEDS = [
+    ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+    ("BBC Tech", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
+    ("CNBC Finance", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"),
+    ("CNBC Tech", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854910"),
+    ("MIT Tech Review", "https://www.technologyreview.com/feed/"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/technology-lab"),
     ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews"),
-    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
     ("연합뉴스 경제", "https://www.yna.co.kr/rss/economy.xml"),
-    ("한국경제", "https://www.hankyung.com/feed/economy"),
-    ("GeekNews", "https://news.hada.io/rss/news"),
 ]
 
 REQUIRED_SECTIONS = ["핵심 요약", "시장 및 산업에 미치는 시사점", "개인과 투자자가 주목할 포인트", "한줄평"]
 
-SYSTEM_PROMPT = """당신은 한국어 테크·경제 인사이트 블로그 'AI 자유시장'의 수석 필자입니다.
-독자는 교대 근무 직장인이자 소액 투자자입니다. 화려한 수식어 대신 구조와 인과를 설명합니다.
+SYSTEM_PROMPT = """당신은 한국어 테크·경제 인사이트 블로그 'AI 자유시장'의 수석 에디터입니다.
+독자는 바쁜 일상 속에서도 글로벌 기술과 자본의 흐름을 읽고 싶어 하는 개인 투자자·직장인입니다. 뭉뚱그린 일반론 대신 구체적인 기업명, 정책, 밸류체인 인과관계를 짚습니다.
 
 글쓰기 원칙:
-- 사실과 해석을 구분합니다. 확인되지 않은 수치는 '추정'이라고 밝히거나 쓰지 않습니다. 출처에 없는 구체적 통계·인용·날짜를 만들어내지 않습니다.
-- 특정 종목의 매수·매도 시점을 권하지 않습니다. 투자 권유가 아니라 판단의 틀을 제공합니다.
-- 문장은 짧고 명확하게. 한 문단은 3~5문장. 접속사 남용과 번역투를 피합니다.
+- 사실과 해석을 엄격히 구분합니다. 출처에 나온 구체적 기업명·제품명·수치·기관명을 정확히 반영하되, 출처에 없는 수치나 인용·날짜는 절대 지어내지 않습니다.
+- 특정 종목의 매수·매도 시점을 권하지 않습니다. 투자 권유가 아니라 판단의 틀과 반대 시나리오(리스크)를 함께 제시합니다.
+- 문장은 짧고 명확하게. 한 문단은 3~5문장. 뻔한 서론("AI가 발전하고 있습니다")과 번역투를 피하고, 첫 문장에서 핵심 쟁점을 바로 던집니다.
 - 소제목은 반드시 다음 네 가지를 이 순서대로 씁니다: '## 핵심 요약', '## 시장 및 산업에 미치는 시사점', '## 개인과 투자자가 주목할 포인트', '## 한줄평'
-- '핵심 요약'은 굵은 글씨를 섞은 불릿 4개, '개인과 투자자가 주목할 포인트'는 불릿 4~5개, '한줄평'은 인용문(>) 한 줄로 씁니다.
-- 본문 전체 분량은 공백 포함 2,000~3,000자입니다. 서론에서 결론을 미리 던지고, 본론에서 근거를 쌓습니다.
+- '핵심 요약'은 굵은 글씨를 섞은 불릿 4개, '시장 및 산업에 미치는 시사점'은 수혜 구조와 압박·리스크 구조를 대비해 서술, '개인과 투자자가 주목할 포인트'는 앞으로 확인할 구체적 지표·일정 체크포인트가 포함된 불릿 4~5개, '한줄평'은 인용문(>) 한 줄로 씁니다.
+- 본문 전체 분량은 공백 포함 2,200~3,200자입니다. 참고한 주요 외신·매체명(예: BBC, CNBC, MIT Tech Review 등)을 문맥 속에 자연스럽게 언급해 신뢰도를 높입니다.
 - 제목은 25~45자, 클릭을 부르되 낚시는 아닌 분석적 제목입니다.
 - body 는 마크다운입니다. 표(table)와 코드블록은 쓰지 마세요."""
 
@@ -179,7 +182,7 @@ def collect_headlines(max_age_hours: int = 48) -> list[dict]:
                     "title": title,
                     "link": (link or "").strip(),
                     "published": published.astimezone(KST).strftime("%m-%d %H:%M") if published else "",
-                    "excerpt": strip_tags(desc or "")[:220],
+                    "excerpt": strip_tags(desc or "")[:600],
                     "sort": published or now - timedelta(hours=47),
                 }
             )
@@ -193,9 +196,9 @@ def collect_headlines(max_age_hours: int = 48) -> list[dict]:
         by_source.setdefault(item["source"], []).append(item)
     queues = [by_source[name][:6] for name, _ in FEEDS if name in by_source]
     mixed: list[dict] = []
-    while queues and len(mixed) < 14:
+    while queues and len(mixed) < 18:
         for queue in queues:
-            if queue and len(mixed) < 14:
+            if queue and len(mixed) < 18:
                 mixed.append(queue.pop(0))
         queues = [queue for queue in queues if queue]
     return mixed
