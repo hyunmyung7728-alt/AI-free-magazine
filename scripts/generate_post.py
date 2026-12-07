@@ -71,7 +71,7 @@ SYSTEM_PROMPT = """당신은 한국어 테크·경제 인사이트 블로그 'Gl
 - 문장은 짧고 명확하게. 한 문단은 3~5문장. 뻔한 서론("AI가 발전하고 있습니다")과 번역투를 피하고, 첫 문장에서 핵심 쟁점을 바로 던집니다.
 - 소제목은 반드시 다음 네 가지를 이 순서대로 씁니다: '## 핵심 요약', '## 시장 및 산업에 미치는 시사점', '## 개인과 투자자가 주목할 포인트', '## 한줄평'
 - '핵심 요약'은 굵은 글씨를 섞은 불릿 4개, '시장 및 산업에 미치는 시사점'은 수혜 구조와 압박·리스크 구조를 대비해 서술, '개인과 투자자가 주목할 포인트'는 앞으로 확인할 구체적 지표·일정 체크포인트가 포함된 불릿 4~5개, '한줄평'은 인용문(>) 한 줄로 씁니다.
-- 특히 '한줄평'은 딱딱한 기사체('~이다', '~있습니다')를 피하고, 글쓴이가 직접 느낀 개인 의견을 말하듯 '~인 것 같습니다', '~해 보입니다' 같은 자연스러운 소회 말투(큰따옴표 없이)로 작성합니다.
+- 특히 '한줄평'은 '거대한 파도', '화려한 돛대', '빛이 드리운다' 같은 비유적·문학적 미사여구를 절대 쓰지 말고, 핵심 팩트와 실질적 영향만 직설적으로 요약한 한 문장으로 작성합니다. 말투는 글쓴이가 직접 판단을 정리하듯 '~인 것 같습니다', '~해 보입니다' 같은 담백한 개인 의견 어조(큰따옴표 없이)를 유지합니다.
 - 본문 전체 분량은 공백 포함 2,200~3,200자입니다. 참고한 주요 외신·매체명(예: BBC, CNBC, MIT Tech Review 등)을 문맥 속에 자연스럽게 언급해 신뢰도를 높입니다.
 - 제목은 25~45자, 클릭을 부르되 낚시는 아닌 분석적 제목입니다.
 - body 는 마크다운입니다. 표(table)와 코드블록은 쓰지 마세요."""
@@ -383,7 +383,7 @@ def existing_titles() -> list[str]:
     return titles
 
 
-def recent_images(limit: int = 10) -> set[str]:
+def recent_images(limit: int = 1000) -> set[str]:
     used: set[str] = set()
     for p in sorted(POSTS_DIR.glob("*.md"), reverse=True)[:limit]:
         try:
@@ -446,15 +446,18 @@ def write_post(data: dict, today: datetime) -> Path:
     if generate_cover_image(image_prompt, cover_file):
         image_path = f"/assets/covers/{stem}.png"
     else:
-        used = recent_images(10)
+        used = recent_images(1000)
         cover_theme = str(data.get("cover_theme") or "").strip().lower()
-        preferred = COVER_MAP.get(cover_theme, "")
-        if preferred and preferred not in used:
-            image_path = preferred
+        pool_dir = BASE_DIR / "assets" / "covers" / "pool"
+        pool_themed = [f"/assets/covers/pool/{p.name}" for p in sorted(pool_dir.glob(f"{cover_theme}-*.png"))] if pool_dir.exists() and cover_theme else []
+        pool_all = [f"/assets/covers/pool/{p.name}" for p in sorted(pool_dir.glob("*.png"))] if pool_dir.exists() else []
+        root_all = [f"/assets/covers/{p.name}" for p in sorted((BASE_DIR / "assets" / "covers").glob("*.png"))]
+        candidates = [c for c in (pool_themed + pool_all + root_all) if c not in used]
+        if candidates:
+            image_path = candidates[0]
         else:
-            all_covers = [f"/assets/covers/{p.name}" for p in sorted((BASE_DIR / "assets" / "covers").glob("*.png"))]
-            unused = [c for c in all_covers if c not in used]
-            image_path = unused[0] if unused else (preferred or "/assets/covers/2026-12-07-ai-agent-software-pricing.png")
+            preferred = COVER_MAP.get(cover_theme, "")
+            image_path = preferred if (preferred and preferred not in used) else "/assets/covers/2026-12-07-ai-agent-software-pricing.png"
 
     frontmatter = [
         "---",
