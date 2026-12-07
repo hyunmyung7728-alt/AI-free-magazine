@@ -1,0 +1,32 @@
+{
+  "site_title": "AI 자유시장",
+  "site_tagline": "AI · 글로벌 경제 · 테크 인사이트",
+  "site_description": "AI, 글로벌 경제, 테크 트렌드를 매일 정리하는 인사이트 블로그. 산업의 구조적 변화와 투자자가 주목할 지점을 짧고 명확하게 전합니다.",
+  "base_url": "https://hyunmyung7728-alt.github.io/AI-free-market",
+  "base_path": "/AI-free-market",
+  "adsense_client": "",
+  "adsense_slot_sidebar": "",
+  "adsense_slot_article": "",
+  "author": "AI 자유시장",
+  "contact_email": "hyunmyung7728@gmail.com",
+  "categories": [
+    {
+      "name": "AI · 테크",
+      "slug": "ai-tech",
+      "color": "#4b45d6",
+      "description": "모델, 에이전트, 반도체, 클라우드까지 — 기술 변화가 실제 사업과 일의 방식에 남기는 흔적을 읽습니다."
+    },
+    {
+      "name": "글로벌 경제",
+      "slug": "global-economy",
+      "color": "#0e7c86",
+      "description": "금리, 환율, 무역, 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지 정리합니다."
+    },
+    {
+      "name": "시장 분석",
+      "slug": "market-analysis",
+      "color": "#7c3aed",
+      "description": "밸류체인, 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지 살펴봅니다."
+    }
+  ]
+}

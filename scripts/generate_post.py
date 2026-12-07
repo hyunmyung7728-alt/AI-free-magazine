@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""AI 자유시장 — 매일 1편 자동 발행 스크립트.
+
+1) 국내외 테크·경제 RSS 에서 최근 헤드라인을 모으고
+2) Gemini(gemini-2.5-flash) REST API 로 한국어 분석 글을 작성해
+3) posts/YYYY-MM-DD-{slug}.md 로 저장합니다.
+
+환경변수
+    GEMINI_API_KEY   필수. 없으면 아무 것도 하지 않고 정상 종료합니다.
+    GEMINI_MODEL     선택. 기본 gemini-2.5-flash
+    FORCE            "1" 이면 오늘자 글이 있어도 새로 생성합니다.
+
+워크플로에서는 GITHUB_OUTPUT 에 created=true/false 를 남겨
+커밋·배포 단계가 이어서 실행될지 판단합니다.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+KST = timezone(timedelta(hours=9))
+BASE_DIR = Path(__file__).resolve().parent.parent
+POSTS_DIR = BASE_DIR / "posts"
+CONFIG = json.loads((BASE_DIR / "config.json").read_text(encoding="utf-8"))
+CATEGORY_NAMES = [c["name"] for c in CONFIG.get("categories", [])]
+
+API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip()
+MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+FORCE = os.environ.get("FORCE", "").strip() == "1"
+API_URL = (
+    f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+)
+USER_AGENT = (
+    "Mozilla/5.0 (compatible; AIFreeMarketBot/1.0; +https://hyunmyung7728-alt.github.io/AI-free-market/)"
+)
+
+FEEDS = [
+    ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews"),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+    ("연합뉴스 경제", "https://www.yna.co.kr/rss/economy.xml"),
+    ("한국경제", "https://www.hankyung.com/feed/economy"),
+    ("GeekNews", "https://news.hada.io/rss/news"),
+]
+
+REQUIRED_SECTIONS = ["핵심 요약", "시장 및 산업에 미치는 시사점", "개인과 투자자가 주목할 포인트", "한줄평"]
+
+SYSTEM_PROMPT = """당신은 한국어 테크·경제 인사이트 블로그 'AI 자유시장'의 수석 필자입니다.
+독자는 교대 근무 직장인이자 소액 투자자입니다. 화려한 수식어 대신 구조와 인과를 설명합니다.
+
+글쓰기 원칙:
+- 사실과 해석을 구분합니다. 확인되지 않은 수치는 '추정'이라고 밝히거나 쓰지 않습니다. 출처에 없는 구체적 통계·인용·날짜를 만들어내지 않습니다.
+- 특정 종목의 매수·매도 시점을 권하지 않습니다. 투자 권유가 아니라 판단의 틀을 제공합니다.
+- 문장은 짧고 명확하게. 한 문단은 3~5문장. 접속사 남용과 번역투를 피합니다.
+- 소제목은 반드시 다음 네 가지를 이 순서대로 씁니다: '## 핵심 요약', '## 시장 및 산업에 미치는 시사점', '## 개인과 투자자가 주목할 포인트', '## 한줄평'
+- '핵심 요약'은 굵은 글씨를 섞은 불릿 4개, '개인과 투자자가 주목할 포인트'는 불릿 4~5개, '한줄평'은 인용문(>) 한 줄로 씁니다.
+- 본문 전체 분량은 공백 포함 2,000~3,000자입니다. 서론에서 결론을 미리 던지고, 본론에서 근거를 쌓습니다.
+- 제목은 25~45자, 클릭을 부르되 낚시는 아닌 분석적 제목입니다.
+- body 는 마크다운입니다. 표(table)와 코드블록은 쓰지 마세요."""
+
+
+def log(message: str) -> None:
+    print(message, flush=True)
+
+
+def github_output(key: str, value: str) -> None:
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as handle:
+        handle.write(f"{key}={value}\n")
+
+
+def step_summary(text: str) -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as handle:
+        handle.write(text.rstrip() + "\n")
+
+
+def http_get(url: str, timeout: int = 25) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def parse_feed_date(text: str) -> datetime | None:
+    text = (text or "").strip()
+    if not text:
+        return None
+    try:
+        dt = parsedate_to_datetime(text)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except (TypeError, ValueError):
+        pass
+    for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(text, fmt)
+            return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
+        except ValueError:
+            continue
+    return None
+
+
+def strip_tags(text: str) -> str:
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    text = html.unescape(text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def collect_headlines(max_age_hours: int = 48) -> list[dict]:
+    now = datetime.now(timezone.utc)
+    collected: list[dict] = []
+    seen_titles: set[str] = set()
+
+    for source, url in FEEDS:
+        try:
+            raw = http_get(url)
+            root = ET.fromstring(raw)
+        except (urllib.error.URLError, TimeoutError, ET.ParseError, OSError) as exc:
+            log(f"  · RSS 수집 실패 [{source}] {exc}")
+            continue
+
+        entries = []
+        for item in root.iter("item"):
+            entries.append(
+                (
+                    item.findtext("title"),
+                    item.findtext("link"),
+                    item.findtext("pubDate") or item.findtext("date"),
+                    item.findtext("description"),
+                )
+            )
+        if not entries:  # Atom
+            ns = {"a": "http://www.w3.org/2005/Atom"}
+            for entry in root.findall(".//a:entry", ns):
+                link_el = entry.find("a:link[@rel='alternate']", ns)
+                if link_el is None:
+                    link_el = entry.find("a:link", ns)
+                entries.append(
+                    (
+                        entry.findtext("a:title", default="", namespaces=ns),
+                        link_el.get("href") if link_el is not None else "",
+                        entry.findtext("a:updated", default="", namespaces=ns),
+                        entry.findtext("a:summary", default="", namespaces=ns),
+                    )
+                )
+
+        for title, link, date_text, desc in entries:
+            title = strip_tags(title or "")
+            if not title or len(title) < 8:
+                continue
+            key = re.sub(r"\W+", "", title.lower())[:60]
+            if key in seen_titles:
+                continue
+            published = parse_feed_date(date_text or "")
+            if published and (now - published) > timedelta(hours=max_age_hours):
+                continue
+            seen_titles.add(key)
+            collected.append(
+                {
+                    "source": source,
+                    "title": title,
+                    "link": (link or "").strip(),
+                    "published": published.astimezone(KST).strftime("%m-%d %H:%M") if published else "",
+                    "excerpt": strip_tags(desc or "")[:220],
+                    "sort": published or now - timedelta(hours=47),
+                }
+            )
+
+    collected.sort(key=lambda item: item["sort"], reverse=True)
+    log(f"  · 헤드라인 {len(collected)}건 수집 (최근 {max_age_hours}시간)")
+
+    # 한 매체가 목록을 독점하지 않도록 매체별 라운드로빈으로 섞습니다.
+    by_source: dict[str, list[dict]] = {}
+    for item in collected:
+        by_source.setdefault(item["source"], []).append(item)
+    queues = [by_source[name][:6] for name, _ in FEEDS if name in by_source]
+    mixed: list[dict] = []
+    while queues and len(mixed) < 14:
+        for queue in queues:
+            if queue and len(mixed) < 14:
+                mixed.append(queue.pop(0))
+        queues = [queue for queue in queues if queue]
+    return mixed
+
+
+def build_prompt(headlines: list[dict]) -> str:
+    lines = []
+    for idx, item in enumerate(headlines, 1):
+        lines.append(
+            f"{idx}. [{item['source']}] {item['title']}"
+            + (f" ({item['published']})" if item["published"] else "")
+            + (f"\n   요약: {item['excerpt']}" if item["excerpt"] else "")
+            + (f"\n   링크: {item['link']}" if item["link"] else "")
+        )
+    headline_block = "\n".join(lines) if lines else "(수집된 헤드라인이 없습니다. 최근 산업 구조 변화 중 한 가지 주제를 직접 골라 쓰세요.)"
+    categories = " / ".join(CATEGORY_NAMES) if CATEGORY_NAMES else "AI · 테크 / 글로벌 경제 / 시장 분석"
+
+    return f"""오늘의 후보 헤드라인입니다.
+
+{headline_block}
+
+위 흐름 중에서 **구조적으로 가장 의미 있는 주제 하나**를 골라, 독자가 바로 쓸 수 있는 분석 글 한 편을 쓰세요.
+단순 뉴스 요약이 아니라 '왜 지금 이것이 중요한가 → 산업에 어떤 변화가 오는가 → 무엇을 지켜볼 것인가'의 순서로 전개하세요.
+특정 기사의 문장을 그대로 옮기지 말고, 여러 헤드라인을 관통하는 하나의 논점으로 재구성하세요.
+확인할 수 없는 수치는 쓰지 말고, 필요하면 '업계 추정'처럼 불확실성을 표시하세요.
+
+category 는 다음 중 하나만: {categories}
+
+아래 JSON 형식으로만 답하세요.
+{{
+  "title": "분석적 제목 (25~45자, 따옴표나 콜론 남용 금지)",
+  "slug": "영문 소문자-하이픈-슬러그 (3~6단어)",
+  "category": "{CATEGORY_NAMES[0] if CATEGORY_NAMES else 'AI · 테크'}",
+  "summary": "목록에 노출될 2문장 요약 (120~170자)",
+  "tags": ["태그1", "태그2", "태그3", "태그4"],
+  "body": "마크다운 본문 (## 핵심 요약 ... ## 시장 및 산업에 미치는 시사점 ... ## 개인과 투자자가 주목할 포인트 ... ## 한줄평 포함)"
+}}"""
+
+
+def call_gemini(prompt: str, attempt: int = 1) -> dict | None:
+    payload = {
+        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.85,
+            "maxOutputTokens": 8192,
+            "responseMimeType": "application/json",
+            "thinkingConfig": {"thinkingBudget": 0},
+        },
+    }
+    request = urllib.request.Request(
+        f"{API_URL}?key={API_KEY}",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            body = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "ignore")[:400]
+        log(f"  · Gemini HTTP {exc.code}: {detail}")
+        if exc.code in (429, 500, 503) and attempt < 3:
+            wait = 15 * attempt
+            log(f"  · {wait}초 후 재시도 ({attempt + 1}/3)")
+            time.sleep(wait)
+            return call_gemini(prompt, attempt + 1)
+        return None
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+        log(f"  · Gemini 호출 실패: {exc}")
+        if attempt < 3:
+            time.sleep(10 * attempt)
+            return call_gemini(prompt, attempt + 1)
+        return None
+
+    try:
+        parts = body["candidates"][0]["content"]["parts"]
+        text = "".join(part.get("text", "") for part in parts)
+    except (KeyError, IndexError, TypeError):
+        log(f"  · 예상하지 못한 응답 구조: {json.dumps(body, ensure_ascii=False)[:400]}")
+        return None
+
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", text, re.S)
+        if match:
+            try:
+                return json.loads(match.group(0))
+            except json.JSONDecodeError:
+                pass
+    log("  · JSON 파싱 실패")
+    return None
+
+
+def normalize_title(title: str) -> str:
+    return re.sub(r"[^0-9a-z가-힣]+", "", (title or "").lower())
+
+
+def validate(data: dict) -> tuple[bool, str]:
+    if not isinstance(data, dict):
+        return False, "응답이 객체가 아닙니다"
+    title = str(data.get("title") or "").strip()
+    body = str(data.get("body") or "").strip()
+    category = str(data.get("category") or "").strip()
+    summary = str(data.get("summary") or "").strip()
+
+    if not (10 <= len(title) <= 90):
+        return False, f"제목 길이 부적절({len(title)}자)"
+    if category not in CATEGORY_NAMES:
+        return False, f"카테고리 불일치: {category}"
+    if not (40 <= len(summary) <= 260):
+        return False, f"요약 길이 부적절({len(summary)}자)"
+    if len(body) < 1200:
+        return False, f"본문이 짧습니다({len(body)}자)"
+    missing = [s for s in REQUIRED_SECTIONS if s not in body]
+    if missing:
+        return False, f"필수 소제목 누락: {', '.join(missing)}"
+    if not re.match(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", str(data.get("slug") or "")):
+        return False, "slug 형식 오류"
+    return True, ""
+
+
+def existing_titles() -> list[str]:
+    titles = []
+    for path in POSTS_DIR.glob("*.md"):
+        try:
+            head = path.read_text(encoding="utf-8")[:600]
+        except OSError:
+            continue
+        match = re.search(r"^title:\s*(.+)$", head, re.M)
+        if match:
+            titles.append(normalize_title(match.group(1).strip().strip("'\"")))
+    return titles
+
+
+def write_post(data: dict, today: datetime) -> Path:
+    slug = str(data["slug"]).strip()[:60].strip("-")
+    path = POSTS_DIR / f"{today.strftime('%Y-%m-%d')}-{slug}.md"
+    title = str(data["title"]).strip().replace('"', "'")
+    summary = str(data["summary"]).strip().replace("\n", " ")
+    tags = [str(t).strip() for t in (data.get("tags") or [])][:6]
+    body = str(data["body"]).strip()
+
+    frontmatter = [
+        "---",
+        f'title: "{title}"',
+        f"date: {today.strftime('%Y-%m-%d')} 08:00",
+        f"category: {data['category']}",
+        f'summary: "{summary}"',
+        f"tags: [{', '.join(tags)}]",
+        "featured: false",
+        "---",
+        "",
+    ]
+    path.write_text("\n".join(frontmatter) + body + "\n", encoding="utf-8")
+    return path
+
+
+def main() -> int:
+    if not API_KEY:
+        log("GEMINI_API_KEY 가 없습니다. 자동 발행을 건너뜁니다.")
+        log("GitHub 저장소 → Settings → Secrets and variables → Actions 에서 GEMINI_API_KEY 를 추가하면 매일 07:00(KST)에 글이 발행됩니다.")
+        github_output("created", "false")
+        step_summary("### 자동 발행 건너뜀\n\n`GEMINI_API_KEY` 시크릿이 없습니다. 저장소 Settings → Secrets 에 추가하면 다음 실행부터 글이 생성됩니다.")
+        return 0
+
+    today = datetime.now(KST)
+    POSTS_DIR.mkdir(exist_ok=True)
+
+    if not FORCE:
+        for path in POSTS_DIR.glob(f"{today.strftime('%Y-%m-%d')}-*.md"):
+            log(f"오늘({today.strftime('%Y-%m-%d')}) 글 {path.name} 이 이미 있습니다. 건너뜁니다.")
+            github_output("created", "false")
+            step_summary(f"### 오늘 글 이미 발행됨\n\n`{path.name}`")
+            return 0
+
+    log("1) RSS 헤드라인 수집")
+    headlines = collect_headlines()
+    prompt = build_prompt(headlines)
+
+    data = None
+    for attempt in range(2):
+        log(f"2) Gemini 글 생성 시도 {attempt + 1}/2")
+        candidate = call_gemini(prompt if attempt == 0 else prompt + "\n\n이전 응답이 형식에 맞지 않았습니다. 네 소제목을 정확히 포함하고 JSON 만 출력하세요.")
+        if not candidate:
+            continue
+        ok, reason = validate(candidate)
+        if ok:
+            data = candidate
+            break
+        log(f"  · 검증 실패: {reason}")
+
+    if not data:
+        log("글 생성에 실패했습니다. 오늘은 발행하지 않습니다.")
+        github_output("created", "false")
+        step_summary("### 자동 발행 실패\n\nGemini 응답을 받지 못했거나 형식 검증을 통과하지 못했습니다. 실행 로그를 확인하세요.")
+        return 0
+
+    # 중복 제목 방지
+    new_title = normalize_title(data["title"])
+    for old in existing_titles():
+        if old == new_title or (len(old) > 12 and (old in new_title or new_title in old)):
+            log(f"유사한 제목의 글이 이미 있습니다: {data['title']}")
+            github_output("created", "false")
+            step_summary("### 중복 제목으로 건너뜀\n\n" + data["title"])
+            return 0
+
+    path = write_post(data, today)
+    rel = path.relative_to(BASE_DIR)
+    log(f"3) 저장 완료: {rel} ({len(data['body'])}자)")
+    github_output("created", "true")
+    github_output("title", data["title"])
+    step_summary(
+        "### 새 글 발행\n\n"
+        f"- **{data['title']}**\n"
+        f"- 카테고리: {data['category']}\n"
+        f"- 파일: `{rel}`\n"
+        f"- 분량: {len(data['body'])}자"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
