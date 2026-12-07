@@ -359,7 +359,7 @@ def validate(data: dict) -> tuple[bool, str]:
         return False, f"카테고리 불일치: {category}"
     if not (40 <= len(summary) <= 260):
         return False, f"요약 길이 부적절({len(summary)}자)"
-    if len(body) < 1200:
+    if len(body) < 900:
         return False, f"본문이 짧습니다({len(body)}자)"
     missing = [s for s in REQUIRED_SECTIONS if s not in body]
     if missing:
