@@ -547,7 +547,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207h">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207i">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}
@@ -814,7 +814,10 @@ def market_widget() -> str:
     return f"""      <section class="widget market-widget" aria-label="시장 지표 추이">
         <div class="widget-head">
           <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>글로벌 · 국내 지표</h3>
-          <span class="widget-more" id="market-updated">{esc(updated.replace(" KST", ""))}</span>
+          <div class="market-head-right">
+            <span class="widget-more" id="market-updated">{esc(updated.replace(" KST", ""))}</span>
+            <button type="button" class="m-refresh-btn" id="m-refresh-btn" title="지표 새로고침" aria-label="지표 새로고침">↻</button>
+          </div>
         </div>
         <div class="widget-body market-body">
           <div class="m-split">
@@ -849,7 +852,7 @@ def market_widget() -> str:
             btn.textContent = open ? "더보기 ▾" : "접기 ▴";
           }});
         }}
-        var u = "{raw_url}?t=" + Math.floor(Date.now()/60000);
+        var refreshBtn = document.getElementById("m-refresh-btn");
         function mkSpark(s, c){{
           if (!s || s.length < 2) return "";
           var lo = Math.min.apply(null, s), hi = Math.max.apply(null, s), sp = (hi - lo) || 1;
@@ -867,34 +870,43 @@ def market_widget() -> str:
           if (it.unit === "$") return "$" + s;
           return it.unit ? (s + it.unit) : s;
         }}
-        fetch(u).then(function(r){{ return r.ok ? r.json() : null; }}).then(function(d){{
-          if (!d || !d.items) return;
-          var el = document.getElementById("market-updated");
-          if (el && d.updated_at) el.textContent = d.updated_at.replace(" KST", "");
-          d.items.forEach(function(it){{
-            var row = document.querySelector('[data-mid="' + it.id + '"]');
-            if (!row || it.price == null) return;
-            var pct = Number(it.change_pct || 0);
-            var cls = pct > 0.005 ? "m-up" : (pct < -0.005 ? "m-down" : "m-flat");
-            var col = pct > 0.005 ? "#dc2626" : (pct < -0.005 ? "#2563eb" : "#64748b");
-            var arrow = pct > 0.005 ? "▲" : (pct < -0.005 ? "▼" : "−");
-            var valEl = row.querySelector(".m-val");
-            if (valEl) valEl.textContent = fmtVal(it);
-            var pctEl = row.querySelector(".m-pct");
-            if (it.id === "fear_greed") {{
-              var r = it.rating || "";
-              cls = r.indexOf("fear") >= 0 ? "m-down" : (r.indexOf("greed") >= 0 ? "m-up" : "m-flat");
-              col = r.indexOf("fear") >= 0 ? "#2563eb" : (r.indexOf("greed") >= 0 ? "#dc2626" : "#64748b");
-              pctEl.className = "m-pct " + cls;
-              pctEl.textContent = it.badge || "";
-            }} else {{
-              pctEl.className = "m-pct " + cls;
-              pctEl.textContent = arrow + " " + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
-            }}
-            var svg = row.querySelector(".m-spark");
-            if (svg && it.series) svg.innerHTML = mkSpark(it.series, col);
+        function refreshMarkets(){{
+          if (refreshBtn) refreshBtn.classList.add("is-loading");
+          var u = "{raw_url}?t=" + Date.now();
+          fetch(u, {{cache: "no-store"}}).then(function(r){{ return r.ok ? r.json() : null; }}).then(function(d){{
+            if (!d || !d.items) return;
+            var el = document.getElementById("market-updated");
+            if (el && d.updated_at) el.textContent = d.updated_at.replace(" KST", "");
+            d.items.forEach(function(it){{
+              var row = document.querySelector('[data-mid="' + it.id + '"]');
+              if (!row || it.price == null) return;
+              var pct = Number(it.change_pct || 0);
+              var cls = pct > 0.005 ? "m-up" : (pct < -0.005 ? "m-down" : "m-flat");
+              var col = pct > 0.005 ? "#dc2626" : (pct < -0.005 ? "#2563eb" : "#64748b");
+              var arrow = pct > 0.005 ? "▲" : (pct < -0.005 ? "▼" : "−");
+              var valEl = row.querySelector(".m-val");
+              if (valEl) valEl.textContent = fmtVal(it);
+              var pctEl = row.querySelector(".m-pct");
+              if (it.id === "fear_greed") {{
+                var r = it.rating || "";
+                cls = r.indexOf("fear") >= 0 ? "m-down" : (r.indexOf("greed") >= 0 ? "m-up" : "m-flat");
+                col = r.indexOf("fear") >= 0 ? "#2563eb" : (r.indexOf("greed") >= 0 ? "#dc2626" : "#64748b");
+                pctEl.className = "m-pct " + cls;
+                pctEl.textContent = it.badge || "";
+              }} else {{
+                pctEl.className = "m-pct " + cls;
+                pctEl.textContent = arrow + " " + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+              }}
+              var svg = row.querySelector(".m-spark");
+              if (svg && it.series) svg.innerHTML = mkSpark(it.series, col);
+            }});
+          }}).catch(function(){{}}).finally(function(){{
+            if (refreshBtn) setTimeout(function(){{ refreshBtn.classList.remove("is-loading"); }}, 320);
           }});
-        }}).catch(function(){{}});
+        }}
+        if (refreshBtn) refreshBtn.addEventListener("click", refreshMarkets);
+        refreshMarkets();
+        setInterval(refreshMarkets, 180000);
       }})();
       </script>"""
 
