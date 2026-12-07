@@ -55,7 +55,9 @@ FEEDS = [
     ("MIT Tech Review", "https://www.technologyreview.com/feed/"),
     ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/technology-lab"),
     ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews"),
-    ("연합뉴스 경제", "https://www.yna.co.kr/rss/economy.xml"),
+    ("Bloomberg Markets", "https://feeds.bloomberg.com/markets/news.rss"),
+    ("Financial Times", "https://www.ft.com/rss/home"),
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
 ]
 
 REQUIRED_SECTIONS = ["핵심 요약", "시장 및 산업에 미치는 시사점", "개인과 투자자가 주목할 포인트", "한줄평"]
