@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""AI 자유시장 — 매일 1편 자동 발행 스크립트.
+"""AI Free Magazine — 매일 1편 자동 발행 스크립트.
 
 1) 국내외 테크·경제 RSS 에서 최근 헤드라인을 모으고
 2) Gemini(gemini-2.5-flash) REST API 로 한국어 분석 글을 작성해
@@ -44,7 +44,7 @@ API_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 )
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AIFreeMarketBot/1.0; +https://hyunmyung7728-alt.github.io/AI-free-market/)"
+    "Mozilla/5.0 (compatible; AIFreeMagazineBot/1.0; +https://hyunmyung7728-alt.github.io/AI-free-magazine/)"
 )
 
 FEEDS = [
@@ -60,7 +60,7 @@ FEEDS = [
 
 REQUIRED_SECTIONS = ["핵심 요약", "시장 및 산업에 미치는 시사점", "개인과 투자자가 주목할 포인트", "한줄평"]
 
-SYSTEM_PROMPT = """당신은 한국어 테크·경제 인사이트 블로그 'AI 자유시장'의 수석 에디터입니다.
+SYSTEM_PROMPT = """당신은 한국어 테크·경제 인사이트 블로그 'AI Free Magazine'의 수석 에디터입니다.
 독자는 바쁜 일상 속에서도 글로벌 기술과 자본의 흐름을 읽고 싶어 하는 개인 투자자·직장인입니다. 뭉뚱그린 일반론 대신 구체적인 기업명, 정책, 밸류체인 인과관계를 짚습니다.
 
 글쓰기 원칙:
