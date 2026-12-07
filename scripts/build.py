@@ -547,7 +547,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207e">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207f">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}
@@ -1133,18 +1133,46 @@ def build_static_pages(posts: list[dict]) -> None:
       <p class="page-lead">{esc(SITE_TAGLINE)} — Global Free Magazine은 출근길과 퇴근길에 맞춰 매일 두 번(06:00 · 17:00) AI, 글로벌 경제, 테크 산업의 핵심 변화를 정리하는 인사이트 매거진입니다.</p>
 
       <h2>무엇을 다루나요</h2>
-      <p>Global Free Magazine은 세 가지 축으로 글을 씁니다. 첫째, <strong>AI · 테크</strong> — 모델과 에이전트, 반도체, 클라우드, 개발 도구가 실제 사업과 일의 방식을 어떻게 바꾸는지. 둘째, <strong>글로벌 경제</strong> — 금리와 환율, 무역과 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지. 셋째, <strong>시장 분석</strong> — 밸류체인과 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지.</p>
+      <ul class="principles-list">
+        <li>
+          <span class="p-num">01</span>
+          <div><strong>AI · 테크</strong><p>모델과 에이전트, 반도체, 클라우드, 개발 도구가 실제 사업과 일의 방식을 어떻게 바꾸는지 다룹니다.</p></div>
+        </li>
+        <li>
+          <span class="p-num">02</span>
+          <div><strong>글로벌 경제</strong><p>금리와 환율, 무역과 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지 짚어봅니다.</p></div>
+        </li>
+        <li>
+          <span class="p-num">03</span>
+          <div><strong>시장 분석</strong><p>밸류체인과 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지 정리합니다.</p></div>
+        </li>
+      </ul>
 
       <h2>어떻게 쓰나요</h2>
-      <p>매일 아침 국내외 주요 테크·경제 뉴스의 헤드라인을 수집하고, 그중 구조적으로 의미 있는 주제 하나를 골라 분석합니다. 초안 작성에는 AI를 활용하지만, 게시 전 사람이 사실관계와 표현을 검토합니다. 숫자와 인용은 원문 출처를 확인한 뒤에만 쓰고, 확인되지 않은 수치는 추정임을 밝힙니다.</p>
+      <p>매일 아침·저녁 국내외 주요 테크·경제 뉴스의 헤드라인을 수집하고, 그중 구조적으로 의미 있는 주제를 골라 분석합니다. 숫자와 인용은 원문 출처를 확인한 뒤에만 쓰고, 확인되지 않은 수치는 추정임을 밝힙니다.</p>
 
       <h2>운영 원칙</h2>
-      <ul>
-        <li><strong>사실과 해석을 구분합니다.</strong> 확인된 사실, 업계의 추정, 필자의 해석을 문장 안에서 구분해 씁니다.</li>
-        <li><strong>단정하지 않습니다.</strong> 방향성은 제시하되 특정 가격이나 시점을 단정하지 않습니다.</li>
-        <li><strong>투자 권유가 아닙니다.</strong> 모든 글은 정보 제공 목적이며, 매수·매도 추천이 아닙니다.</li>
-        <li><strong>광고와 편집은 분리합니다.</strong> 광고·제휴는 콘텐츠 영역과 구분해 표시하며, 편집 내용에 영향을 주지 않습니다.</li>
-        <li><strong>정정합니다.</strong> 오류가 확인되면 해당 글에 정정 내용과 시점을 남깁니다.</li>
+      <ul class="principles-list">
+        <li>
+          <span class="p-num">1</span>
+          <div><strong>사실과 해석을 구분합니다</strong><p>확인된 사실, 업계의 추정, 필자의 해석을 문장 안에서 분명하게 구분해 씁니다.</p></div>
+        </li>
+        <li>
+          <span class="p-num">2</span>
+          <div><strong>단정하지 않습니다</strong><p>방향성과 시나리오는 제시하되, 특정 가격이나 시점을 단정하지 않습니다.</p></div>
+        </li>
+        <li>
+          <span class="p-num">3</span>
+          <div><strong>투자 권유가 아닙니다</strong><p>모든 글은 정보 제공 목적이며, 특정 종목이나 자산의 매수·매도 추천이 아닙니다.</p></div>
+        </li>
+        <li>
+          <span class="p-num">4</span>
+          <div><strong>광고와 편집을 분리합니다</strong><p>광고·제휴는 콘텐츠 영역과 명확히 구분해 표시하며, 글의 논조에 영향을 주지 않습니다.</p></div>
+        </li>
+        <li>
+          <span class="p-num">5</span>
+          <div><strong>오류는 즉시 정정합니다</strong><p>사실관계 오류가 확인되면 해당 글에 정정 내용과 수정 시점을 투명하게 남깁니다.</p></div>
+        </li>
       </ul>
 
       <h2>운영</h2>
