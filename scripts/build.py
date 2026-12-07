@@ -547,7 +547,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207c">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207d">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}
@@ -778,31 +778,43 @@ def market_widget() -> str:
             f'</li>'
         )
 
-    top_ids = ("sp500", "nasdaq100", "us10y", "dxy", "fear_greed")
+    global_top_ids = ("sp500", "nasdaq100", "us10y", "dxy", "fear_greed")
+    local_top_ids = ("kospi", "kosdaq", "usdkrw", "gold", "sox")
+    shown_ids = set(global_top_ids) | set(local_top_ids)
     by_id = {it["id"]: it for it in items}
-    top_items = [by_id[i] for i in top_ids if i in by_id]
-    more_items = [it for it in items if it["id"] not in top_ids]
 
-    top_rows = "\n".join(row_html(it) for it in top_items)
-    more_rows = "\n".join(row_html(it) for it in more_items)
+    global_top_rows = "\n".join(row_html(by_id[i]) for i in global_top_ids if i in by_id)
+    local_top_rows = "\n".join(row_html(by_id[i]) for i in local_top_ids if i in by_id)
+    more_rows = "\n".join(row_html(it) for it in items if it["id"] not in shown_ids)
     raw_url = "https://raw.githubusercontent.com/hyunmyung7728-alt/global-free-magazine/main/data/market_indices.json"
 
     return f"""      <section class="widget market-widget" aria-label="시장 지표 추이">
         <div class="widget-head">
-          <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>글로벌 핵심 지표</h3>
+          <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>글로벌 · 국내 지표</h3>
           <span class="widget-more" id="market-updated">{esc(updated.replace(" KST", ""))}</span>
         </div>
         <div class="widget-body market-body">
-          <ul class="m-list">
-{top_rows}
-          </ul>
+          <div class="m-split">
+            <div class="m-col">
+              <div class="m-sub">글로벌</div>
+              <ul class="m-list">
+{global_top_rows}
+              </ul>
+            </div>
+            <div class="m-col">
+              <div class="m-sub">국내 · 자산</div>
+              <ul class="m-list">
+{local_top_rows}
+              </ul>
+            </div>
+          </div>
           <div class="m-more-wrap" id="m-more-wrap" hidden>
-            <div class="m-sub">국내 · 원자재 · 글로벌 추가 지표</div>
+            <div class="m-sub">글로벌 추가 지표</div>
             <ul class="m-list">
 {more_rows}
             </ul>
           </div>
-          <button type="button" class="m-toggle-btn" id="m-toggle-btn" aria-expanded="false">전체 {len(items)}개 지표 더보기 ▾</button>
+          <button type="button" class="m-toggle-btn" id="m-toggle-btn" aria-expanded="false">더보기 ▾</button>
         </div>
       </section>
       <script>
@@ -814,7 +826,7 @@ def market_widget() -> str:
             var open = !wrap.hidden;
             wrap.hidden = open;
             btn.setAttribute("aria-expanded", String(!open));
-            btn.textContent = open ? "전체 {len(items)}개 지표 더보기 ▾" : "간단히 접기 ▴";
+            btn.textContent = open ? "더보기 ▾" : "접기 ▴";
           }});
         }}
         var u = "{raw_url}?t=" + Math.floor(Date.now()/60000);
