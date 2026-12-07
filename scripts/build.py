@@ -875,7 +875,6 @@ def sidebar(posts: list[dict]) -> str:
     return f"""    <aside class="sidebar">
 {trending_widget(posts)}
 {market_widget()}
-{category_widget(posts)}
       <section class="widget">
         <div class="widget-head"><h3 class="widget-title">Global Free Magazine</h3></div>
         <div class="widget-body">
