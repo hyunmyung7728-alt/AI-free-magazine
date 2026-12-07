@@ -544,7 +544,7 @@ def layout(
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1b2559">
-  <link rel="icon" href="{esc(site_path('/assets/favicon.svg'))}" type="image/svg+xml">
+  <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
   <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}">
@@ -557,7 +557,7 @@ def layout(
   <div class="topbar">
     <div class="wrap topbar-in">
       <a class="brand" href="{esc(site_path('/'))}">
-        <span class="brand-mark" aria-hidden="true">AI</span>
+        <img class="brand-mark" src="{esc(site_path('/assets/logo.png'))}" alt="{esc(SITE_TITLE)}">
         <span class="brand-text">
           <span class="brand-title">{esc(SITE_TITLE)}</span>
           <span class="brand-tag">{esc(SITE_TAGLINE)}</span>
