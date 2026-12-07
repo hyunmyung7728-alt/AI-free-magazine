@@ -775,9 +775,30 @@ img { max-width: 100%; display: block; }
   height: 16px;
 }
 
-.market-body .m-col .m-pct {
+.market-body .m-col .m-nums {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.market-body .m-val {
   font-size: 11px;
-  text-align: left;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.market-body .m-more-wrap .m-nums {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.market-body .m-col .m-pct {
+  font-size: 10.5px;
+  text-align: right;
 }
 
 .market-body .m-list {

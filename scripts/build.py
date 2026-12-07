@@ -547,7 +547,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207d">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207e">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}
@@ -763,10 +763,10 @@ def market_widget() -> str:
             rating = it.get("rating", "")
             bcls = "m-down" if "fear" in rating else ("m-up" if "greed" in rating else "m-flat")
             fstroke = "#2563eb" if "fear" in rating else ("#dc2626" if "greed" in rating else "#64748b")
-            right = f'<span class="m-pct {bcls}">{esc(fmt_val(it))} · {esc(it.get("badge", ""))}</span>'
+            nums = f'<span class="m-nums"><span class="m-val">{esc(fmt_val(it))}</span><span class="m-pct {bcls}">{esc(it.get("badge", ""))}</span></span>'
             spark = sparkline_svg(it.get("series") or [], fstroke)
         else:
-            right = f'<span class="m-pct {cls}">{arrow} {pct:+.2f}%</span>'
+            nums = f'<span class="m-nums"><span class="m-val">{esc(fmt_val(it))}</span><span class="m-pct {cls}">{arrow} {pct:+.2f}%</span></span>'
             spark = sparkline_svg(it.get("series") or [], stroke)
 
         tip = f'{it["name"]}: {fmt_val(it)} ({pct:+.2f}%) — {it.get("note", "")}'
@@ -774,7 +774,7 @@ def market_widget() -> str:
             f'<li class="m-row" data-mid="{esc(it["id"])}" title="{esc(tip)}">'
             f'<span class="m-label">{esc(it["name"])}</span>'
             f'{spark}'
-            f'{right}'
+            f'{nums}'
             f'</li>'
         )
 
@@ -840,6 +840,13 @@ def market_widget() -> str:
           }}).join(" ");
           return '<polygon points="2.5,19 ' + pts + ' 65.5,19" fill="' + c + '" fill-opacity="0.12"/><polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
         }}
+        function fmtVal(it){{
+          var p = Number(it.price);
+          var dec = it.decimals != null ? Number(it.decimals) : 2;
+          var s = p.toLocaleString("en-US", {{minimumFractionDigits: dec, maximumFractionDigits: dec}});
+          if (it.unit === "$") return "$" + s;
+          return it.unit ? (s + it.unit) : s;
+        }}
         fetch(u).then(function(r){{ return r.ok ? r.json() : null; }}).then(function(d){{
           if (!d || !d.items) return;
           var el = document.getElementById("market-updated");
@@ -851,13 +858,15 @@ def market_widget() -> str:
             var cls = pct > 0.005 ? "m-up" : (pct < -0.005 ? "m-down" : "m-flat");
             var col = pct > 0.005 ? "#dc2626" : (pct < -0.005 ? "#2563eb" : "#64748b");
             var arrow = pct > 0.005 ? "▲" : (pct < -0.005 ? "▼" : "−");
+            var valEl = row.querySelector(".m-val");
+            if (valEl) valEl.textContent = fmtVal(it);
             var pctEl = row.querySelector(".m-pct");
             if (it.id === "fear_greed") {{
               var r = it.rating || "";
               cls = r.indexOf("fear") >= 0 ? "m-down" : (r.indexOf("greed") >= 0 ? "m-up" : "m-flat");
               col = r.indexOf("fear") >= 0 ? "#2563eb" : (r.indexOf("greed") >= 0 ? "#dc2626" : "#64748b");
               pctEl.className = "m-pct " + cls;
-              pctEl.textContent = Number(it.price).toFixed(1) + " · " + (it.badge || "");
+              pctEl.textContent = it.badge || "";
             }} else {{
               pctEl.className = "m-pct " + cls;
               pctEl.textContent = arrow + " " + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
