@@ -547,7 +547,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207g">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207h">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}
@@ -629,11 +629,12 @@ def feed_item(post: dict) -> str:
         <div class="feed-body">
           <h2 class="feed-title"><a href="{esc(url)}">{esc(post['title'])}</a></h2>
           <div class="feed-meta">
-            <span>📅 {kdate(post['date'])}</span>
-            <span class="dot"></span>
-            <a href="{esc(site_path('/category/' + post['category']['slug'] + '/'))}">{esc(post['category']['name'])}</a>
-            <span class="dot"></span>
-            <span>{post['reading']}분 읽기</span>
+            <div class="feed-meta-date">📅 {kdate(post['date'])}</div>
+            <div class="feed-meta-sub">
+              <a href="{esc(site_path('/category/' + post['category']['slug'] + '/'))}">{esc(post['category']['name'])}</a>
+              <span class="dot"></span>
+              <span>{post['reading']}분 읽기</span>
+            </div>
           </div>
           <p class="feed-excerpt">{esc(post['summary'])}</p>
         </div>
