@@ -493,6 +493,17 @@ def main() -> int:
             github_output("created", "false")
             step_summary(f"### 오늘 글 이미 {len(today_posts)}편 발행됨\n\n`{today_posts[-1].name}`")
             return 0
+        is_am = today.hour < 12
+        for p in today_posts:
+            m = re.search(r"^date:\s*\d{4}-\d{2}-\d{2}\s+(\d{2}):\d{2}", p.read_text(encoding="utf-8")[:500], re.M)
+            if m:
+                post_is_am = int(m.group(1)) < 12
+                if post_is_am == is_am:
+                    slot = "오전" if is_am else "오후"
+                    log(f"오늘 {slot} 글이 이미 있습니다({p.name}). 건너뜁니다.")
+                    github_output("created", "false")
+                    step_summary(f"### 오늘 {slot} 글 이미 발행됨\n\n`{p.name}`")
+                    return 0
 
     log("1) RSS 헤드라인 수집")
     headlines = collect_headlines()
