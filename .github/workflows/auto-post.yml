@@ -2,8 +2,9 @@ name: Daily auto post
 
 on:
   schedule:
-    # 매일 07:00 KST (22:00 UTC 전날)
-    - cron: "0 22 * * *"
+    # 매일 06:00 KST (21:00 UTC 전날) · 17:00 KST (08:00 UTC)
+    - cron: "0 21 * * *"
+    - cron: "0 8 * * *"
   workflow_dispatch:
     inputs:
       force:
