@@ -785,7 +785,29 @@ def market_widget() -> str:
 
     global_top_rows = "\n".join(row_html(by_id[i]) for i in global_top_ids if i in by_id)
     local_top_rows = "\n".join(row_html(by_id[i]) for i in local_top_ids if i in by_id)
-    more_rows = "\n".join(row_html(it) for it in items if it["id"] not in shown_ids)
+
+    more_groups = [
+        ("코인 · 디지털 자산", ("btc", "eth", "sol", "xrp")),
+        ("미국 빅테크 · 글로벌 증시", ("dow", "sox", "nvda", "tsla", "aapl", "msft", "stoxx50", "nikkei", "hsi", "acwi", "msci_em")),
+        ("원자재 · 금리 · 환율 · 심리", ("gold", "silver", "wti", "copper", "bcom", "us30y", "usdjpy", "vix", "fear_greed")),
+    ]
+    grouped_ids = set(shown_ids)
+    more_sections = []
+    for title, ids in more_groups:
+        rows = [row_html(by_id[i]) for i in ids if i in by_id]
+        grouped_ids.update(ids)
+        if rows:
+            more_sections.append(
+                f'            <div class="m-sub">{esc(title)}</div>\n'
+                f'            <ul class="m-list m-more-grid">\n' + "\n".join(rows) + "\n            </ul>"
+            )
+    extra_rows = [row_html(it) for it in items if it["id"] not in grouped_ids]
+    if extra_rows:
+        more_sections.append(
+            '            <div class="m-sub">기타 지표</div>\n'
+            '            <ul class="m-list m-more-grid">\n' + "\n".join(extra_rows) + "\n            </ul>"
+        )
+    more_html = "\n".join(more_sections)
     raw_url = "https://raw.githubusercontent.com/hyunmyung7728-alt/global-free-magazine/main/data/market_indices.json"
 
     return f"""      <section class="widget market-widget" aria-label="시장 지표 추이">
@@ -809,10 +831,7 @@ def market_widget() -> str:
             </div>
           </div>
           <div class="m-more-wrap" id="m-more-wrap" hidden>
-            <div class="m-sub">추가 지표</div>
-            <ul class="m-list m-more-grid">
-{more_rows}
-            </ul>
+{more_html}
           </div>
           <button type="button" class="m-toggle-btn" id="m-toggle-btn" aria-expanded="false">더보기 ▾</button>
         </div>
