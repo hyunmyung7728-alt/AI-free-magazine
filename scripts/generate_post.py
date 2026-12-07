@@ -127,10 +127,45 @@ def strip_tags(text: str) -> str:
     return text.strip()
 
 
+def load_saveticker_headlines(max_age_hours: int = 16) -> list[dict]:
+    path = Path(__file__).resolve().parent.parent / "data" / "saveticker_headlines.json"
+    if not path.exists():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        updated_raw = payload.get("updated_at", "")
+        updated_dt = datetime.fromisoformat(updated_raw.replace("Z", "+00:00"))
+        if (datetime.now(timezone.utc) - updated_dt) > timedelta(hours=max_age_hours):
+            return []
+        items = payload.get("items", [])
+        results: list[dict] = []
+        for it in items[:8]:
+            title = (it.get("title") or "").strip()
+            if not title:
+                continue
+            src = (it.get("source") or "SAVE").strip()
+            results.append(
+                {
+                    "source": f"SAVE · {src}" if not src.startswith("SAVE") else src,
+                    "title": title,
+                    "link": (it.get("link") or "https://saveticker.com/news").strip(),
+                    "published": (it.get("published") or "").strip(),
+                    "excerpt": (it.get("excerpt") or "").strip()[:600],
+                }
+            )
+        if results:
+            log(f"  · 세이브티커(SAVE) 브리핑 {len(results)}건 반영")
+        return results
+    except Exception as exc:
+        log(f"  · 세이브티커(SAVE) 파일 읽기 실패: {exc}")
+        return []
+
+
 def collect_headlines(max_age_hours: int = 16) -> list[dict]:
     now = datetime.now(timezone.utc)
+    save_items = load_saveticker_headlines(max_age_hours=max_age_hours)
     collected: list[dict] = []
-    seen_titles: set[str] = set()
+    seen_titles: set[str] = {re.sub(r"\W+", "", x["title"].lower())[:40] for x in save_items}
 
     for source, url in FEEDS:
         try:
@@ -195,10 +230,10 @@ def collect_headlines(max_age_hours: int = 16) -> list[dict]:
     for item in collected:
         by_source.setdefault(item["source"], []).append(item)
     queues = [by_source[name][:6] for name, _ in FEEDS if name in by_source]
-    mixed: list[dict] = []
-    while queues and len(mixed) < 18:
+    mixed: list[dict] = list(save_items)
+    while queues and len(mixed) < 22:
         for queue in queues:
-            if queue and len(mixed) < 18:
+            if queue and len(mixed) < 22:
                 mixed.append(queue.pop(0))
         queues = [queue for queue in queues if queue]
     return mixed
