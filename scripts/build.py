@@ -888,7 +888,7 @@ def sidebar(posts: list[dict]) -> str:
         <div class="widget-head"><h3 class="widget-title">Global Free Magazine</h3></div>
         <div class="widget-body">
           <p class="widget-note">출근길(오전 6시)과 퇴근길(오후 5시), AI·글로벌 경제·테크의 구조적 변화를 하루 두 번 정리합니다. 광고와 제휴는 편집에 영향을 주지 않습니다.</p>
-          <a class="btn" href="{esc(site_path('/about/'))}">편집 원칙 보기</a>
+          <a class="btn" href="{esc(site_path('/about/'))}">운영 원칙 보기</a>
         </div>
       </section>
 {f'      <div class="ad-wrap">{ad}</div>' if ad else ''}
@@ -1138,7 +1138,7 @@ def build_static_pages(posts: list[dict]) -> None:
       <h2>어떻게 쓰나요</h2>
       <p>매일 아침 국내외 주요 테크·경제 뉴스의 헤드라인을 수집하고, 그중 구조적으로 의미 있는 주제 하나를 골라 분석합니다. 초안 작성에는 AI를 활용하지만, 게시 전 사람이 사실관계와 표현을 검토합니다. 숫자와 인용은 원문 출처를 확인한 뒤에만 쓰고, 확인되지 않은 수치는 추정임을 밝힙니다.</p>
 
-      <h2>편집 원칙</h2>
+      <h2>운영 원칙</h2>
       <ul>
         <li><strong>사실과 해석을 구분합니다.</strong> 확인된 사실, 업계의 추정, 필자의 해석을 문장 안에서 구분해 씁니다.</li>
         <li><strong>단정하지 않습니다.</strong> 방향성은 제시하되 특정 가격이나 시점을 단정하지 않습니다.</li>
