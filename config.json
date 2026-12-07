@@ -1,7 +1,7 @@
 {
   "site_title": "AI Free Magazine",
-  "site_tagline": "AI · 글로벌 경제 · 테크 인사이트",
-  "site_description": "AI, 글로벌 경제, 테크 트렌드를 매일 정리하는 인사이트 블로그. 산업의 구조적 변화와 투자자가 주목할 지점을 짧고 명확하게 전합니다.",
+  "site_tagline": "출퇴근길 AI · 글로벌 경제 · 테크 브리핑",
+  "site_description": "출근길(아침 6시)과 퇴근길(저녁 5시), 하루 두 번 AI·글로벌 경제·테크의 핵심 흐름을 정리해 전하는 인사이트 매거진입니다.",
   "base_url": "https://hyunmyung7728-alt.github.io/AI-free-magazine",
   "base_path": "/AI-free-magazine",
   "adsense_client": "",

@@ -1,13 +1,13 @@
 # AI Free Magazine
 
-AI · 글로벌 경제 · 테크 인사이트를 매일 한 편씩 정리하는 정적 블로그입니다.
+AI · 글로벌 경제 · 테크 인사이트를 매일 두 번(06:00 · 17:00) 정리하는 정적 블로그입니다.
 The Hacker News 류의 2단 뉴스 피드 레이아웃을 한국어 본문에 맞게 다듬었습니다.
 
 - 사이트: <https://hyunmyung7728-alt.github.io/AI-free-magazine/>
 - 글 원본: `posts/*.md`
 - 빌드: `python3 scripts/build.py` → `_site/`
 - 배포: GitHub Actions → GitHub Pages (`.github/workflows/deploy.yml`)
-- 자동 발행: 매일 07:00 KST (`.github/workflows/auto-post.yml` + Gemini API)
+- 자동 발행: 매일 06:00 · 17:00 KST (`.github/workflows/auto-post.yml` + Gemini API)
 
 ## 처음 설정 (GitHub 웹에서 한 번만)
 

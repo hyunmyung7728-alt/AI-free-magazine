@@ -710,7 +710,7 @@ def sidebar(posts: list[dict]) -> str:
       <section class="widget">
         <div class="widget-head"><h3 class="widget-title">AI Free Magazine</h3></div>
         <div class="widget-body">
-          <p class="widget-note">AI·글로벌 경제·테크의 구조적 변화를 매일 한 편씩 정리합니다. 광고와 제휴는 편집에 영향을 주지 않습니다.</p>
+          <p class="widget-note">출근길(오전 6시)과 퇴근길(오후 5시), AI·글로벌 경제·테크의 구조적 변화를 하루 두 번 정리합니다. 광고와 제휴는 편집에 영향을 주지 않습니다.</p>
           <a class="btn" href="{esc(site_path('/about/'))}">편집 원칙 보기</a>
         </div>
       </section>
@@ -953,7 +953,7 @@ def build_static_pages(posts: list[dict]) -> None:
   <div class="content">
     <div class="page">
       <h1 class="page-title">소개</h1>
-      <p class="page-lead">{esc(SITE_TAGLINE)} — AI Free Magazine은 AI, 글로벌 경제, 테크 산업의 변화를 매일 한 편의 글로 정리하는 인사이트 블로그입니다.</p>
+      <p class="page-lead">{esc(SITE_TAGLINE)} — AI Free Magazine은 출근길과 퇴근길에 맞춰 매일 두 번(06:00 · 17:00) AI, 글로벌 경제, 테크 산업의 핵심 변화를 정리하는 인사이트 매거진입니다.</p>
 
       <h2>무엇을 다루나요</h2>
       <p>AI Free Magazine은 세 가지 축으로 글을 씁니다. 첫째, <strong>AI · 테크</strong> — 모델과 에이전트, 반도체, 클라우드, 개발 도구가 실제 사업과 일의 방식을 어떻게 바꾸는지. 둘째, <strong>글로벌 경제</strong> — 금리와 환율, 무역과 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지. 셋째, <strong>시장 분석</strong> — 밸류체인과 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지.</p>
@@ -975,7 +975,7 @@ def build_static_pages(posts: list[dict]) -> None:
       <div class="info-grid">
         <div class="info-box"><div class="k">운영</div><div class="v">{esc(AUTHOR)}</div></div>
         <div class="info-box"><div class="k">문의</div><div class="v"><a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a></div></div>
-        <div class="info-box"><div class="k">발행 주기</div><div class="v">매일 1편 (07:00 KST)</div></div>
+        <div class="info-box"><div class="k">발행 주기</div><div class="v">매일 2편 (06:00 · 17:00 KST)</div></div>
         <div class="info-box"><div class="k">언어</div><div class="v">한국어</div></div>
       </div>
       <p class="muted" style="margin-top:22px">최종 수정: {SITE_BUILD_DATE}</p>

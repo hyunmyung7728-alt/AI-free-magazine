@@ -360,7 +360,7 @@ def write_post(data: dict, today: datetime) -> Path:
     frontmatter = [
         "---",
         f'title: "{title}"',
-        f"date: {today.strftime('%Y-%m-%d')} 08:00",
+        f"date: {today.strftime('%Y-%m-%d %H:%M')}",
         f"category: {data['category']}",
         f'summary: "{summary}"',
         f"tags: [{', '.join(tags)}]",
@@ -385,10 +385,11 @@ def main() -> int:
     POSTS_DIR.mkdir(exist_ok=True)
 
     if not FORCE:
-        for path in POSTS_DIR.glob(f"{today.strftime('%Y-%m-%d')}-*.md"):
-            log(f"오늘({today.strftime('%Y-%m-%d')}) 글 {path.name} 이 이미 있습니다. 건너뜁니다.")
+        today_posts = sorted(POSTS_DIR.glob(f"{today.strftime('%Y-%m-%d')}-*.md"))
+        if len(today_posts) >= 2:
+            log(f"오늘({today.strftime('%Y-%m-%d')}) 글이 이미 {len(today_posts)}편 있습니다. 건너뜁니다.")
             github_output("created", "false")
-            step_summary(f"### 오늘 글 이미 발행됨\n\n`{path.name}`")
+            step_summary(f"### 오늘 글 이미 {len(today_posts)}편 발행됨\n\n`{today_posts[-1].name}`")
             return 0
 
     log("1) RSS 헤드라인 수집")
