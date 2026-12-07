@@ -778,8 +778,8 @@ def market_widget() -> str:
             f'</li>'
         )
 
-    global_top_ids = ("sp500", "nasdaq100", "us10y", "dxy", "fear_greed")
-    local_top_ids = ("kospi", "kosdaq", "usdkrw", "gold", "sox")
+    global_top_ids = ("sp500", "nasdaq100", "russell2000", "us10y", "dxy")
+    local_top_ids = ("kospi", "kosdaq", "usdkrw", "samsung", "skhynix")
     shown_ids = set(global_top_ids) | set(local_top_ids)
     by_id = {it["id"]: it for it in items}
 
@@ -802,14 +802,14 @@ def market_widget() -> str:
               </ul>
             </div>
             <div class="m-col">
-              <div class="m-sub">국내 · 자산</div>
+              <div class="m-sub">국내 주요</div>
               <ul class="m-list">
 {local_top_rows}
               </ul>
             </div>
           </div>
           <div class="m-more-wrap" id="m-more-wrap" hidden>
-            <div class="m-sub">글로벌 추가 지표</div>
+            <div class="m-sub">추가 지표</div>
             <ul class="m-list m-more-grid">
 {more_rows}
             </ul>
