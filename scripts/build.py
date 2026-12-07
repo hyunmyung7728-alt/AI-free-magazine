@@ -759,6 +759,100 @@ def write(path: str, content: str) -> None:
     target.write_text(content, encoding="utf-8")
 
 
+def market_board_html() -> str:
+    data_path = Path(__file__).resolve().parent.parent / "data" / "market_indices.json"
+    if not data_path.exists():
+        return ""
+    try:
+        payload = json.loads(data_path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    items = payload.get("items") or []
+    if not items:
+        return ""
+    updated = payload.get("updated_at", "")
+
+    def fmt_val(it: dict) -> str:
+        p = it.get("price")
+        if p is None:
+            return "-"
+        dec = int(it.get("decimals", 2))
+        unit = it.get("unit", "")
+        s = f"{float(p):,.{dec}f}"
+        if unit == "$":
+            return f"${s}"
+        if unit:
+            return f"{s}{unit}"
+        return s
+
+    def card_html(it: dict) -> str:
+        pct = float(it.get("change_pct") or 0.0)
+        if pct > 0.005:
+            cls, arrow = "m-up", "▲"
+        elif pct < -0.005:
+            cls, arrow = "m-down", "▼"
+        else:
+            cls, arrow = "m-flat", "−"
+        badge = ""
+        if it.get("badge"):
+            rating = it.get("rating", "")
+            bcls = "is-fear" if "fear" in rating else ("is-greed" if "greed" in rating else "")
+            badge = f'<span class="fg-badge {bcls}">{esc(it["badge"])}</span>'
+        return (
+            f'<div class="market-card" data-mid="{esc(it["id"])}" title="{esc(it.get("note", ""))}">'
+            f'<div class="m-top"><span class="m-name">{esc(it["name"])}</span>{badge}</div>'
+            f'<div class="m-val">{esc(fmt_val(it))}</div>'
+            f'<div class="m-chg {cls}">{arrow} {pct:+.2f}%</div>'
+            f'</div>'
+        )
+
+    local_cards = "\n".join(card_html(it) for it in items if it.get("group") == "local")
+    global_cards = "\n".join(card_html(it) for it in items if it.get("group") == "global")
+    raw_url = "https://raw.githubusercontent.com/hyunmyung7728-alt/global-free-magazine/main/data/market_indices.json"
+
+    return f"""<section class="wrap market-board" id="market-board" aria-label="실시간 시장 지표">
+  <div class="market-box">
+    <div class="market-head">
+      <h2 class="market-title"><span class="market-dot" aria-hidden="true"></span>글로벌 · 국내 핵심 시장 지표</h2>
+      <span class="market-time" id="market-updated">{esc(updated)} 기준</span>
+    </div>
+    <div class="market-group-label">국내 · 환율 · 금 · 투자심리</div>
+    <div class="market-grid">
+{local_cards}
+    </div>
+    <div class="market-group-label">글로벌 10대 핵심 지표</div>
+    <div class="market-grid">
+{global_cards}
+    </div>
+  </div>
+</section>
+<script>
+(function(){{
+  var u = "{raw_url}?t=" + Math.floor(Date.now()/60000);
+  fetch(u).then(function(r){{ return r.ok ? r.json() : null; }}).then(function(d){{
+    if (!d || !d.items) return;
+    var el = document.getElementById("market-updated");
+    if (el && d.updated_at) el.textContent = d.updated_at + " 기준";
+    d.items.forEach(function(it){{
+      var card = document.querySelector('[data-mid="' + it.id + '"]');
+      if (!card || it.price == null) return;
+      var dec = it.decimals != null ? it.decimals : 2;
+      var num = Number(it.price).toLocaleString("en-US", {{minimumFractionDigits: dec, maximumFractionDigits: dec}});
+      var val = it.unit === "$" ? "$" + num : (it.unit ? num + it.unit : num);
+      card.querySelector(".m-val").textContent = val;
+      var pct = Number(it.change_pct || 0);
+      var chg = card.querySelector(".m-chg");
+      var arrow = pct > 0.005 ? "▲" : (pct < -0.005 ? "▼" : "−");
+      chg.className = "m-chg " + (pct > 0.005 ? "m-up" : (pct < -0.005 ? "m-down" : "m-flat"));
+      chg.textContent = arrow + " " + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+      var b = card.querySelector(".fg-badge");
+      if (b && it.badge) b.textContent = it.badge;
+    }});
+  }}).catch(function(){{}});
+}})();
+</script>"""
+
+
 def build_index(posts: list[dict], all_posts: list[dict]) -> None:
     total_pages = max(1, -(-len(posts) // PAGE_SIZE))
     for page in range(1, total_pages + 1):
@@ -773,7 +867,8 @@ def build_index(posts: list[dict], all_posts: list[dict]) -> None:
         body += "\n" + pager(page, total_pages, path_for)
         canonical = "/" if page == 1 else f"/page/{page}/"
         page_title = SITE_TITLE if page == 1 else f"{SITE_TITLE} · {page}페이지"
-        content = f"""<main class="wrap main">
+        board = market_board_html() + "\n" if page == 1 else ""
+        content = f"""{board}<main class="wrap main">
   <div class="content">
 {body}
   </div>

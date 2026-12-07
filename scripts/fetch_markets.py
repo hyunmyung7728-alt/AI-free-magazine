@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Fetch 15 key global, Korean, commodity, and sentiment indicators."""
+
+from __future__ import annotations
+
+import json
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_PATH = ROOT / "data" / "market_indices.json"
+KST = timezone(timedelta(hours=9))
+
+YAHOO_INDICATORS = [
+    {"id": "sp500", "group": "global", "name": "S&P 500", "symbol": "^GSPC", "unit": "", "decimals": 2, "note": "미국 우량 500개 기업 · 글로벌 수익률 기준점"},
+    {"id": "nasdaq100", "group": "global", "name": "나스닥 100", "symbol": "^NDX", "unit": "", "decimals": 2, "note": "글로벌 AI · 빅테크 위험선호 모멘텀"},
+    {"id": "sox", "group": "global", "name": "필라델피아 반도체", "symbol": "^SOX", "unit": "", "decimals": 2, "note": "글로벌 AI 인프라 · IT 경기 선행 지표"},
+    {"id": "us10y", "group": "global", "name": "미국 10Y 금리", "symbol": "^TNX", "unit": "%", "decimals": 2, "note": "전 세계 자산 가치 산정 기준 할인율"},
+    {"id": "dxy", "group": "global", "name": "달러 인덱스", "symbol": "DX-Y.NYB", "unit": "", "decimals": 2, "note": "주요 6개국 통화 대비 달러 가치 · 유동성 척도"},
+    {"id": "vix", "group": "global", "name": "VIX 공포지수", "symbol": "^VIX", "unit": "", "decimals": 2, "note": "S&P 500 향후 30일 변동성 기대치"},
+    {"id": "acwi", "group": "global", "name": "MSCI ACWI", "symbol": "ACWI", "unit": "", "decimals": 2, "note": "선진·신흥 47개국 전 세계 증시 흐름 (ETF)"},
+    {"id": "msci_em", "group": "global", "name": "MSCI 신흥국", "symbol": "EEM", "unit": "", "decimals": 2, "note": "비미국 신흥시장 위험자산 자금 확산 (ETF)"},
+    {"id": "bcom", "group": "global", "name": "블룸버그 원자재", "symbol": "DJP", "unit": "", "decimals": 2, "note": "에너지·금속·농산물 인플레 압력 (BCOM 추종)"},
+    {"id": "nikkei", "group": "global", "name": "닛케이 225", "symbol": "^N225", "unit": "", "decimals": 2, "note": "일본 대표 지수 · 엔 캐리 트레이드 창구"},
+    {"id": "kospi", "group": "local", "name": "코스피", "symbol": "^KS11", "unit": "", "decimals": 2, "note": "한국 유가증권시장 대표 지수"},
+    {"id": "kosdaq", "group": "local", "name": "코스닥", "symbol": "^KQ11", "unit": "", "decimals": 2, "note": "한국 기술 · 성장주 중심 지수"},
+    {"id": "usdkrw", "group": "local", "name": "원/달러 환율", "symbol": "KRW=X", "unit": "원", "decimals": 2, "note": "외국인 수급 · 수입 물가 핵심 변수"},
+    {"id": "gold", "group": "local", "name": "국제 금 시세", "symbol": "GC=F", "unit": "$", "decimals": 1, "note": "안전자산 선호 · 인플레 헤지 (트로이온스)"},
+]
+
+RATING_KO = {
+    "extreme fear": "극단적 공포",
+    "fear": "공포",
+    "neutral": "중립",
+    "greed": "탐욕",
+    "extreme greed": "극단적 탐욕",
+}
+
+
+def fetch_quote(symbol: str) -> tuple[float | None, float | None]:
+    q = urllib.parse.quote(symbol, safe="")
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=5d&interval=1d"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    result = data["chart"]["result"][0]
+    meta = result["meta"]
+    price = meta.get("regularMarketPrice")
+    closes = [c for c in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
+    prev = None
+    if len(closes) >= 2:
+        prev = closes[-2]
+    elif meta.get("chartPreviousClose") is not None:
+        prev = meta.get("chartPreviousClose")
+    return price, prev
+
+
+def fetch_fear_greed() -> dict:
+    url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+            "Accept": "application/json",
+            "Referer": "https://edition.cnn.com/",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    fg = data["fear_and_greed"]
+    score = round(float(fg["score"]), 1)
+    prev = float(fg.get("previous_close") or score)
+    rating = str(fg.get("rating") or "").lower()
+    rating_ko = RATING_KO.get(rating, rating)
+    diff = round(score - prev, 1)
+    pct = round((diff / prev) * 100.0, 2) if prev else 0.0
+    return {
+        "id": "fear_greed",
+        "group": "local",
+        "name": "공포·탐욕 지수",
+        "symbol": "CNN F&G",
+        "unit": "",
+        "decimals": 1,
+        "note": f"CNN 시장 심리 지표 · 현재 '{rating_ko}' 구간",
+        "price": score,
+        "change": diff,
+        "change_pct": pct,
+        "badge": rating_ko,
+        "rating": rating,
+    }
+
+
+def main() -> int:
+    existing = {}
+    if OUT_PATH.exists():
+        try:
+            old = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+            existing = {x["id"]: x for x in old.get("items", [])}
+        except Exception:
+            pass
+
+    items = []
+    for ind in YAHOO_INDICATORS:
+        item = dict(ind)
+        try:
+            price, prev = fetch_quote(ind["symbol"])
+            if price is not None:
+                item["price"] = round(float(price), ind["decimals"])
+                if prev:
+                    diff = float(price) - float(prev)
+                    pct = (diff / float(prev)) * 100.0
+                    item["change"] = round(diff, ind["decimals"])
+                    item["change_pct"] = round(pct, 2)
+                else:
+                    item["change"] = 0.0
+                    item["change_pct"] = 0.0
+            else:
+                raise ValueError("missing price")
+        except Exception as exc:
+            print(f"[warn] {ind['name']} ({ind['symbol']}): {exc}")
+            old_item = existing.get(ind["id"], {})
+            item["price"] = old_item.get("price")
+            item["change"] = old_item.get("change", 0.0)
+            item["change_pct"] = old_item.get("change_pct", 0.0)
+        items.append(item)
+
+    try:
+        items.append(fetch_fear_greed())
+    except Exception as exc:
+        print(f"[warn] CNN F&G: {exc}")
+        if "fear_greed" in existing:
+            items.append(existing["fear_greed"])
+
+    now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+    payload = {"updated_at": now_kst, "items": items}
+    OUT_PATH.parent.mkdir(parents=True, exist_code=True) if False else OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"updated {OUT_PATH} ({len(items)} items) at {now_kst}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
