@@ -548,7 +548,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261207j">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261208b">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}
@@ -889,12 +889,13 @@ def market_widget() -> str:
           <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>Global Market Pulse</h3>
           <div class="market-head-right">
             <span class="widget-more" id="market-updated">{esc(updated.replace(" KST", ""))}</span>
+            <button type="button" class="m-nav-btn" id="m-prev-btn" title="Scroll left" aria-label="Scroll left">‹</button>
+            <button type="button" class="m-nav-btn" id="m-next-btn" title="Scroll right" aria-label="Scroll right">›</button>
             <button type="button" class="m-refresh-btn" id="m-refresh-btn" title="Refresh quotes" aria-label="Refresh quotes">↻</button>
           </div>
         </div>
         <div class="widget-body market-body">
-          <div class="m-sub">Key Indices</div>
-          <ul class="m-list m-more-grid">
+          <ul class="m-list m-hstrip" id="m-hstrip">
 {key_rows}
           </ul>
         </div>
@@ -929,6 +930,13 @@ def market_widget() -> str:
       </div>
       <script>
       (function(){{
+        var hstrip = document.getElementById("m-hstrip");
+        var prevBtn = document.getElementById("m-prev-btn");
+        var nextBtn = document.getElementById("m-next-btn");
+        if (hstrip && prevBtn && nextBtn) {{
+          prevBtn.addEventListener("click", function () {{ hstrip.scrollBy({{ left: -248, behavior: "smooth" }}); }});
+          nextBtn.addEventListener("click", function () {{ hstrip.scrollBy({{ left: 248, behavior: "smooth" }}); }});
+        }}
         var btn = document.getElementById("m-toggle-btn");
         var wrap = document.getElementById("m-more-wrap");
         if (btn && wrap) {{
