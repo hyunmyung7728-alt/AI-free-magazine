@@ -873,48 +873,15 @@ def market_widget() -> str:
             f'</li>'
         )
 
-    top_categories = [
-        ("Equities & AI", ("sp500", "nasdaq100", "sox")),
-        ("FX & Rates", ("dxy", "us10y", "eurusd")),
-        ("Commodities", ("gold", "wti", "copper")),
-        ("Crypto & Sentiment", ("btc", "vix", "fear_greed")),
-    ]
-    shown_ids = {i for _, ids in top_categories for i in ids}
-    by_id = {it["id"]: it for it in items}
-
-    top_cols_html = "\n".join(
-        '            <div class="m-col">\n'
-        f'              <div class="m-sub">{esc(cat)}</div>\n'
-        '              <ul class="m-list">\n'
-        + "\n".join(row_html(by_id[i]) for i in ids if i in by_id)
-        + "\n              </ul>\n"
-        "            </div>"
-        for cat, ids in top_categories
+    key_ids = (
+        "sp500", "nasdaq100", "dow", "sox",
+        "nvda", "dxy", "us10y", "us30y",
+        "eurusd", "usdjpy", "usdkrw", "gold",
+        "wti", "copper", "btc", "eth",
+        "vix", "fear_greed",
     )
-
-    more_groups = [
-        ("Equities & AI · Global & Tech (17 more)", ("dow", "russell2000", "stoxx50", "ftse100", "dax", "nikkei", "hsi", "kospi", "nvda", "aapl", "msft", "googl", "amzn", "meta", "tsla", "tsm", "avgo")),
-        ("FX & Rates · Currencies & Bonds (17 more)", ("usdjpy", "gbpusd", "usdcny", "usdkrw", "usdchf", "audusd", "usdcad", "usdinr", "usdmxn", "usdbrl", "us3m", "us5y", "us30y", "tlt", "ief", "hyg", "lqd")),
-        ("Commodities · Metals, Energy & Agri (17 more)", ("silver", "platinum", "palladium", "brent", "natgas", "gasoline", "heating_oil", "aluminum", "uranium", "steel", "corn", "wheat", "soybeans", "coffee", "sugar", "cotton", "bcom")),
-        ("Crypto & Sentiment · Digital & Vol (17 more)", ("eth", "sol", "xrp", "bnb", "ada", "doge", "avax", "link", "dot", "ltc", "mstr", "vxn", "vvix", "move", "acwi", "msci_em", "rsp")),
-    ]
-    grouped_ids = set(shown_ids)
-    more_sections = []
-    for title, ids in more_groups:
-        rows = [row_html(by_id[i]) for i in ids if i in by_id]
-        grouped_ids.update(ids)
-        if rows:
-            more_sections.append(
-                f'            <div class="m-sub">{esc(title)}</div>\n'
-                f'            <ul class="m-list m-more-grid">\n' + "\n".join(rows) + "\n            </ul>"
-            )
-    extra_rows = [row_html(it) for it in items if it["id"] not in grouped_ids]
-    if extra_rows:
-        more_sections.append(
-            '            <div class="m-sub">Other Indices</div>\n'
-            '            <ul class="m-list m-more-grid">\n' + "\n".join(extra_rows) + "\n            </ul>"
-        )
-    more_html = "\n".join(more_sections)
+    by_id = {it["id"]: it for it in items}
+    key_rows = "\n".join(row_html(by_id[i]) for i in key_ids if i in by_id)
     raw_url = "https://raw.githubusercontent.com/hyunmyung7728-alt/global-free-magazine/main/data/market_indices.json"
 
     return f"""      <section class="widget market-widget" aria-label="Market indicators">
@@ -926,13 +893,10 @@ def market_widget() -> str:
           </div>
         </div>
         <div class="widget-body market-body">
-          <div class="m-split">
-{top_cols_html}
-          </div>
-          <div class="m-more-wrap" id="m-more-wrap" hidden>
-{more_html}
-          </div>
-          <button type="button" class="m-toggle-btn" id="m-toggle-btn" aria-expanded="false">More ▾</button>
+          <div class="m-sub">Key Indices</div>
+          <ul class="m-list m-more-grid">
+{key_rows}
+          </ul>
         </div>
       </section>
       <div class="m-modal" id="m-chart-modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-modal-title">
