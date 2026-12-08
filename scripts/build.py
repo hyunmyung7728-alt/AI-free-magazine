@@ -39,7 +39,8 @@ PAGE_SIZE = 10          # 목록 한 페이지당 글 수
 TRENDING_SIZE = 5       # 사이드바 인기 글 수
 SITE_BUILD_DATE = "2026-12-07"   # 개인정보처리방침 시행일
 
-WEEKDAYS = ("월", "화", "수", "목", "금", "토", "일")
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 # --------------------------------------------------------------------------
@@ -99,11 +100,11 @@ def now_kst() -> datetime:
 
 
 def kdate(dt: datetime) -> str:
-    return f"{dt.year}년 {dt.month}월 {dt.day}일 {dt.strftime('%H:%M')}"
+    return f"{MONTHS[dt.month - 1]} {dt.day}, {dt.year} {dt.strftime('%H:%M')}"
 
 
 def kdate_short(dt: datetime) -> str:
-    return f"{dt.month}월 {dt.day}일 {dt.strftime('%H:%M')}"
+    return f"{MONTHS[dt.month - 1]} {dt.day} {dt.strftime('%H:%M')}"
 
 
 # --------------------------------------------------------------------------
@@ -189,7 +190,7 @@ def load_posts() -> list[dict]:
             print(f"  · frontmatter 에 title 이 없어 건너뜀: {path.name}")
             continue
         slug = path.stem
-        category_name = str(meta.get("category") or "AI · 테크").strip()
+        category_name = str(meta.get("category") or "AI · Tech").strip()
         cat = category_meta(category_name)
         tags = meta.get("tags") or []
         if isinstance(tags, str):
@@ -207,7 +208,7 @@ def load_posts() -> list[dict]:
                 "body": body,
                 "image": str(meta.get("image") or "").strip(),
                 "featured": str(meta.get("featured", "")).lower() in ("true", "yes", "1"),
-                "reading": max(1, round(len(plain_text(body)) / 450)),
+                "reading": max(1, round(len(plain_text(body)) / 900)),
                 "html": render_markdown(body),
             }
         )
@@ -479,12 +480,12 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 # --------------------------------------------------------------------------
 
 NAV = [
-    ("홈", "/", "home"),
-    ("AI · 테크", "/category/ai-tech/", "ai-tech"),
-    ("글로벌 경제", "/category/global-economy/", "global-economy"),
-    ("시장 분석", "/category/market-analysis/", "market-analysis"),
-    ("소개", "/about/", "about"),
-    ("문의", "/contact/", "contact"),
+    ("Home", "/", "home"),
+    ("AI · Tech", "/category/ai-tech/", "ai-tech"),
+    ("Global Macro", "/category/global-economy/", "global-economy"),
+    ("Markets · Finance", "/category/market-analysis/", "market-analysis"),
+    ("About", "/about/", "about"),
+    ("Contact", "/contact/", "contact"),
 ]
 
 
@@ -528,7 +529,7 @@ def layout(
     )
     today = now_kst()
     return f"""<!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -541,7 +542,7 @@ def layout(
   <meta property="og:description" content="{esc(description)}">
   <meta property="og:url" content="{esc(abs_url(canonical_path))}">
   <meta property="og:image" content="{esc(abs_url('/assets/default-cover.png'))}">
-  <meta property="og:locale" content="ko_KR">
+  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1b2559">
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
@@ -565,11 +566,11 @@ def layout(
       </a>
       <div class="topbar-right">
         <span class="topbar-date">{kdate(today)} ({WEEKDAYS[today.weekday()]})</span>
-        <a class="topbar-link" href="{esc(site_path('/contact/'))}">제보 · 문의</a>
+        <a class="topbar-link" href="{esc(site_path('/contact/'))}">Tips · Contact</a>
       </div>
     </div>
   </div>
-  <nav class="navbar" aria-label="주요 메뉴">
+  <nav class="navbar" aria-label="Main navigation">
     <div class="wrap nav-in">
 {nav_html}
     </div>
@@ -581,15 +582,16 @@ def layout(
     <div class="footer-brand">{esc(SITE_TITLE)}</div>
     <p class="footer-desc">{esc(SITE_DESC)}</p>
     <div class="footer-links">
-      <a href="{esc(site_path('/about/'))}">소개</a>
-      <a href="{esc(site_path('/privacy/'))}">개인정보처리방침</a>
-      <a href="{esc(site_path('/contact/'))}">문의</a>
+      <a href="{esc(site_path('/about/'))}">About</a>
+      <a href="{esc(site_path('/privacy/'))}">Privacy Policy</a>
+      <a href="{esc(site_path('/contact/'))}">Contact</a>
       <a href="{esc(site_path('/feed.xml'))}">RSS</a>
-      <a href="{esc(site_path('/sitemap.xml'))}">사이트맵</a>
+      <a href="{esc(site_path('/sitemap.xml'))}">Sitemap</a>
     </div>
     <div class="footer-copy">
-      © {now_kst().year} {esc(SITE_TITLE)}. 본 사이트의 모든 콘텐츠는 정보 제공을 목적으로 하며,
-      특정 종목·상품의 매수·매도를 권유하지 않습니다. 투자 판단과 그 결과는 투자자 본인에게 있습니다.
+      © {now_kst().year} {esc(SITE_TITLE)}. All content is published for information purposes only
+      and does not recommend buying or selling any security or product. Investment decisions and their
+      consequences remain with the investor.
     </div>
   </div>
 </footer>
@@ -633,7 +635,7 @@ def feed_item(post: dict) -> str:
             <div class="feed-meta-sub">
               <a href="{esc(site_path('/category/' + post['category']['slug'] + '/'))}">{esc(post['category']['name'])}</a>
               <span class="dot"></span>
-              <span>{post['reading']}분 읽기</span>
+              <span>{post['reading']} min read</span>
             </div>
           </div>
           <p class="feed-excerpt">{esc(post['summary'])}</p>
@@ -658,7 +660,7 @@ def trending_widget(posts: list[dict]) -> str:
     )
     return f"""      <section class="widget">
         <div class="widget-head">
-          <h3 class="widget-title">인기 글 · Trending</h3>
+          <h3 class="widget-title">Popular Posts</h3>
           <span class="widget-more">TOP {len(picks)}</span>
         </div>
         <div class="widget-body">
@@ -692,8 +694,8 @@ def category_widget(posts: list[dict]) -> str:
     )
     return f"""      <section class="widget">
         <div class="widget-head">
-          <h3 class="widget-title">카테고리별 보기</h3>
-          <a class="widget-more" href="{esc(site_path('/'))}">전체 글</a>
+          <h3 class="widget-title">Browse by Category</h3>
+          <a class="widget-more" href="{esc(site_path('/'))}">All posts</a>
         </div>
         <div class="widget-body">
           <ul class="cat-list">
@@ -725,6 +727,97 @@ def sparkline_svg(series: list[float], stroke: str) -> str:
     )
 
 
+MARKET_LABELS = {
+    "kospi": "KOSPI",
+    "kosdaq": "KOSDAQ",
+    "usdkrw": "USD/KRW",
+    "samsung": "Samsung Elec",
+    "skhynix": "SK Hynix",
+    "gold": "Gold",
+    "silver": "Silver",
+    "wti": "WTI Crude",
+    "copper": "Copper",
+    "sp500": "S&P 500",
+    "nasdaq100": "Nasdaq 100",
+    "russell2000": "Russell 2000",
+    "dow": "Dow Jones",
+    "sox": "PHLX Semiconductor",
+    "nvda": "Nvidia",
+    "tsla": "Tesla",
+    "aapl": "Apple",
+    "msft": "Microsoft",
+    "us10y": "US 10Y Yield",
+    "us30y": "US 30Y Yield",
+    "dxy": "Dollar Index",
+    "usdjpy": "USD/JPY",
+    "vix": "VIX",
+    "btc": "Bitcoin",
+    "eth": "Ethereum",
+    "sol": "Solana",
+    "xrp": "XRP",
+    "stoxx50": "Euro Stoxx 50",
+    "nikkei": "Nikkei 225",
+    "hsi": "Hang Seng",
+    "acwi": "MSCI ACWI",
+    "msci_em": "MSCI EM",
+    "bcom": "Bloomberg Commodity",
+    "fear_greed": "Fear & Greed",
+}
+
+MARKET_NOTES = {
+    "kospi": "Benchmark index of the Korea Exchange main board",
+    "kosdaq": "Korea's technology and growth-stock index",
+    "usdkrw": "Key variable for foreign flows and import prices",
+    "samsung": "Korea's largest company by market cap · chips and handsets",
+    "skhynix": "Core HBM memory supplier and AI chip bellwether",
+    "gold": "Safe-haven demand and inflation hedge (per troy ounce)",
+    "silver": "Industrial metal and precious metal combined",
+    "wti": "Core global energy and inflation variable",
+    "copper": "Dr. Copper · leading indicator for global manufacturing",
+    "sp500": "500 large US companies · global return benchmark",
+    "nasdaq100": "Global AI and big tech risk appetite",
+    "russell2000": "2,000 US small caps · domestic demand and rate sensitivity",
+    "dow": "30 large US blue chips",
+    "sox": "Global AI infrastructure and IT-cycle leading indicator",
+    "nvda": "Global AI accelerator and data center leader",
+    "tsla": "Autonomy, robotics, and EV bellwether",
+    "aapl": "On-device AI and global consumer platform",
+    "msft": "Cloud and enterprise AI software",
+    "us10y": "The discount rate behind global asset valuations",
+    "us30y": "Sensitive to long-run inflation and US fiscal health",
+    "dxy": "Dollar against six major currencies · liquidity gauge",
+    "usdjpy": "Japan policy and yen carry trade barometer",
+    "vix": "Expected 30-day S&P 500 volatility",
+    "btc": "Digital gold · global risk-appetite gauge",
+    "eth": "Smart contracts and the altcoin ecosystem",
+    "sol": "High-throughput layer-1 blockchain gauge",
+    "xrp": "Cross-border payments and regulation-sensitive token",
+    "stoxx50": "50 euro-area blue chips",
+    "nikkei": "Japan's benchmark index and yen carry channel",
+    "hsi": "Hong Kong and greater-China big tech flows",
+    "acwi": "47 developed and emerging markets in one ETF",
+    "msci_em": "Emerging-market risk asset flows (ETF)",
+    "bcom": "Energy, metals, and agriculture inflation pressure (BCOM proxy)",
+    "fear_greed": "CNN market sentiment gauge",
+}
+
+FG_RATINGS = {
+    "extreme fear": "Extreme Fear",
+    "fear": "Fear",
+    "neutral": "Neutral",
+    "greed": "Greed",
+    "extreme greed": "Extreme Greed",
+}
+
+
+def market_name(it: dict) -> str:
+    return MARKET_LABELS.get(str(it.get("id")), str(it.get("name") or ""))
+
+
+def market_note(it: dict) -> str:
+    return MARKET_NOTES.get(str(it.get("id")), str(it.get("note") or ""))
+
+
 def market_widget() -> str:
     data_path = Path(__file__).resolve().parent.parent / "data" / "market_indices.json"
     if not data_path.exists():
@@ -743,7 +836,7 @@ def market_widget() -> str:
         if p is None:
             return "-"
         dec = int(it.get("decimals", 2))
-        unit = it.get("unit", "")
+        unit = {"원": " KRW", "엔": ""}.get(it.get("unit", ""), it.get("unit", ""))
         s = f"{float(p):,.{dec}f}"
         if unit == "$":
             return f"${s}"
@@ -761,19 +854,20 @@ def market_widget() -> str:
             cls, arrow, stroke = "m-flat", "−", "#64748b"
 
         if it.get("id") == "fear_greed":
-            rating = it.get("rating", "")
+            rating = str(it.get("rating", "")).lower()
+            badge = FG_RATINGS.get(rating, str(it.get("badge", "")))
             bcls = "m-down" if "fear" in rating else ("m-up" if "greed" in rating else "m-flat")
             fstroke = "#2563eb" if "fear" in rating else ("#dc2626" if "greed" in rating else "#64748b")
-            nums = f'<span class="m-nums"><span class="m-val">{esc(fmt_val(it))}</span><span class="m-pct {bcls}">{esc(it.get("badge", ""))}</span></span>'
+            nums = f'<span class="m-nums"><span class="m-val">{esc(fmt_val(it))}</span><span class="m-pct {bcls}">{esc(badge)}</span></span>'
             spark = sparkline_svg(it.get("series") or [], fstroke)
         else:
             nums = f'<span class="m-nums"><span class="m-val">{esc(fmt_val(it))}</span><span class="m-pct {cls}">{arrow} {pct:+.2f}%</span></span>'
             spark = sparkline_svg(it.get("series") or [], stroke)
 
-        tip = f'{it["name"]}: {fmt_val(it)} ({pct:+.2f}%) — {it.get("note", "")}'
+        tip = f'{market_name(it)}: {fmt_val(it)} ({pct:+.2f}%) — {market_note(it)}'
         return (
             f'<li class="m-row" data-mid="{esc(it["id"])}" title="{esc(tip)}">'
-            f'<span class="m-label">{esc(it["name"])}</span>'
+            f'<span class="m-label">{esc(market_name(it))}</span>'
             f'{spark}'
             f'{nums}'
             f'</li>'
@@ -788,9 +882,9 @@ def market_widget() -> str:
     local_top_rows = "\n".join(row_html(by_id[i]) for i in local_top_ids if i in by_id)
 
     more_groups = [
-        ("코인 · 디지털 자산", ("btc", "eth", "sol", "xrp")),
-        ("미국 빅테크 · 글로벌 증시", ("dow", "sox", "nvda", "tsla", "aapl", "msft", "stoxx50", "nikkei", "hsi", "acwi", "msci_em")),
-        ("원자재 · 금리 · 환율 · 심리", ("gold", "silver", "wti", "copper", "bcom", "us30y", "usdjpy", "vix", "fear_greed")),
+        ("Crypto · Digital Assets", ("btc", "eth", "sol", "xrp")),
+        ("US Big Tech · Global Indices", ("dow", "sox", "nvda", "tsla", "aapl", "msft", "stoxx50", "nikkei", "hsi", "acwi", "msci_em")),
+        ("Commodities · Rates · FX · Sentiment", ("gold", "silver", "wti", "copper", "bcom", "us30y", "usdjpy", "vix", "fear_greed")),
     ]
     grouped_ids = set(shown_ids)
     more_sections = []
@@ -805,30 +899,30 @@ def market_widget() -> str:
     extra_rows = [row_html(it) for it in items if it["id"] not in grouped_ids]
     if extra_rows:
         more_sections.append(
-            '            <div class="m-sub">기타 지표</div>\n'
+            '            <div class="m-sub">Other Indices</div>\n'
             '            <ul class="m-list m-more-grid">\n' + "\n".join(extra_rows) + "\n            </ul>"
         )
     more_html = "\n".join(more_sections)
     raw_url = "https://raw.githubusercontent.com/hyunmyung7728-alt/global-free-magazine/main/data/market_indices.json"
 
-    return f"""      <section class="widget market-widget" aria-label="시장 지표 추이">
+    return f"""      <section class="widget market-widget" aria-label="Market indicators">
         <div class="widget-head">
-          <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>글로벌 · 국내 지표</h3>
+          <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>Global · Korea Markets</h3>
           <div class="market-head-right">
             <span class="widget-more" id="market-updated">{esc(updated.replace(" KST", ""))}</span>
-            <button type="button" class="m-refresh-btn" id="m-refresh-btn" title="지표 새로고침" aria-label="지표 새로고침">↻</button>
+            <button type="button" class="m-refresh-btn" id="m-refresh-btn" title="Refresh quotes" aria-label="Refresh quotes">↻</button>
           </div>
         </div>
         <div class="widget-body market-body">
           <div class="m-split">
             <div class="m-col">
-              <div class="m-sub">글로벌</div>
+              <div class="m-sub">Global</div>
               <ul class="m-list">
 {global_top_rows}
               </ul>
             </div>
             <div class="m-col">
-              <div class="m-sub">국내 주요</div>
+              <div class="m-sub">Korea</div>
               <ul class="m-list">
 {local_top_rows}
               </ul>
@@ -837,7 +931,7 @@ def market_widget() -> str:
           <div class="m-more-wrap" id="m-more-wrap" hidden>
 {more_html}
           </div>
-          <button type="button" class="m-toggle-btn" id="m-toggle-btn" aria-expanded="false">더보기 ▾</button>
+          <button type="button" class="m-toggle-btn" id="m-toggle-btn" aria-expanded="false">More ▾</button>
         </div>
       </section>
       <div class="m-modal" id="m-chart-modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-modal-title">
@@ -848,7 +942,7 @@ def market_widget() -> str:
               <h4 class="m-modal-title" id="m-modal-title">-</h4>
               <div class="m-modal-note" id="m-modal-note"></div>
             </div>
-            <button type="button" class="m-modal-close" id="m-modal-close" aria-label="닫기">✕</button>
+            <button type="button" class="m-modal-close" id="m-modal-close" aria-label="Close">✕</button>
           </div>
           <div class="m-modal-stats">
             <span class="m-modal-val" id="m-modal-val">-</span>
@@ -856,12 +950,12 @@ def market_widget() -> str:
             <span class="m-modal-hover" id="m-modal-hover"></span>
           </div>
           <div class="m-modal-tabs" id="m-modal-tabs">
-            <button type="button" class="m-tab" data-range="30">1개월</button>
-            <button type="button" class="m-tab" data-range="90">3개월</button>
-            <button type="button" class="m-tab" data-range="180">6개월</button>
-            <button type="button" class="m-tab is-active" data-range="365">1년</button>
-            <button type="button" class="m-tab" data-range="1825">5년</button>
-            <button type="button" class="m-tab" data-range="3650">10년</button>
+            <button type="button" class="m-tab" data-range="30">1M</button>
+            <button type="button" class="m-tab" data-range="90">3M</button>
+            <button type="button" class="m-tab" data-range="180">6M</button>
+            <button type="button" class="m-tab is-active" data-range="365">1Y</button>
+            <button type="button" class="m-tab" data-range="1825">5Y</button>
+            <button type="button" class="m-tab" data-range="3650">10Y</button>
           </div>
           <div class="m-modal-chart-wrap">
             <svg class="m-modal-svg" id="m-modal-svg" viewBox="0 0 560 220" preserveAspectRatio="none"></svg>
@@ -877,7 +971,7 @@ def market_widget() -> str:
             var open = !wrap.hidden;
             wrap.hidden = open;
             btn.setAttribute("aria-expanded", String(!open));
-            btn.textContent = open ? "더보기 ▾" : "접기 ▴";
+            btn.textContent = open ? "More ▾" : "Less ▴";
           }});
         }}
         var refreshBtn = document.getElementById("m-refresh-btn");
@@ -898,8 +992,9 @@ def market_widget() -> str:
           var p = Number(v);
           var dec = it.decimals != null ? Number(it.decimals) : 2;
           var s = p.toLocaleString("en-US", {{minimumFractionDigits: dec, maximumFractionDigits: dec}});
-          if (it.unit === "$") return "$" + s;
-          return it.unit ? (s + it.unit) : s;
+          var u = it.unit || "";
+          if (u === "$") return "$" + s;
+          return u ? (s + u) : s;
         }}
         function fmtVal(it){{ return fmtNum(it.price, it); }}
         function renderModalChart(){{
@@ -915,10 +1010,10 @@ def market_widget() -> str:
           var svg = document.getElementById("m-modal-svg");
           var chgEl = document.getElementById("m-modal-chg");
           var hoverEl = document.getElementById("m-modal-hover");
-          hoverEl.textContent = "차트에 마우스/손가락을 올리면 날짜별 수치를 볼 수 있어요";
+          hoverEl.textContent = "Hover or tap the chart to see values by date";
           if (pts.length < 2) {{
             chgEl.textContent = "";
-            svg.innerHTML = '<text x="280" y="110" text-anchor="middle" fill="#64748b" font-size="13">장기 데이터를 불러오는 중입니다...</text>';
+            svg.innerHTML = '<text x="280" y="110" text-anchor="middle" fill="#64748b" font-size="13">Loading long-term data...</text>';
             return;
           }}
           var first = pts[0][1], last = pts[pts.length - 1][1];
@@ -926,7 +1021,7 @@ def market_widget() -> str:
           var up = diffPct > 0.005, down = diffPct < -0.005;
           var col = up ? "#dc2626" : (down ? "#2563eb" : "#64748b");
           var arrow = up ? "▲" : (down ? "▼" : "−");
-          var labelMap = {{30: "1개월", 90: "3개월", 180: "6개월", 365: "1년", 1825: "5년", 3650: "10년"}};
+          var labelMap = {{30: "1M", 90: "3M", 180: "6M", 365: "1Y", 1825: "5Y", 3650: "10Y"}};
           chgEl.className = "m-modal-chg " + (up ? "m-up" : (down ? "m-down" : "m-flat"));
           chgEl.textContent = (labelMap[activeDays] || "") + " " + arrow + " " + (diffPct >= 0 ? "+" : "") + diffPct.toFixed(2) + "%";
 
@@ -1051,10 +1146,10 @@ def sidebar(posts: list[dict]) -> str:
 {trending_widget(posts)}
 {market_widget()}
       <section class="widget">
-        <div class="widget-head"><h3 class="widget-title">Global Free Magazine</h3></div>
+        <div class="widget-head"><h3 class="widget-title">About Global Free Magazine</h3></div>
         <div class="widget-body">
-          <p class="widget-note">출근길(오전 6시)과 퇴근길(오후 5시), AI·글로벌 경제·테크의 구조적 변화를 하루 두 번 정리합니다. 광고와 제휴는 편집에 영향을 주지 않습니다.</p>
-          <a class="btn" href="{esc(site_path('/about/'))}">운영 원칙 보기</a>
+          <p class="widget-note">Twice a day — before the morning commute (6 AM) and before the evening one (5 PM) — we map the structural shifts in AI, the global economy, and the technology business. Advertising and partnerships do not influence our editorial judgment.</p>
+          <a class="btn" href="{esc(site_path('/about/'))}">Our editorial principles</a>
         </div>
       </section>
 {f'      <div class="ad-wrap">{ad}</div>' if ad else ''}
@@ -1066,7 +1161,7 @@ def pager(current: int, total: int, path_for) -> str:
         return ""
     parts = []
     if current > 1:
-        parts.append(f'<a href="{esc(path_for(current - 1))}" rel="prev">이전</a>')
+        parts.append(f'<a href="{esc(path_for(current - 1))}" rel="prev">Prev</a>')
     for page in range(1, total + 1):
         if page == current:
             parts.append(f'<span class="is-current">{page}</span>')
@@ -1077,8 +1172,8 @@ def pager(current: int, total: int, path_for) -> str:
         elif page == total - 2 and current < total - 3:
             parts.append("<span>…</span>")
     if current < total:
-        parts.append(f'<a href="{esc(path_for(current + 1))}" rel="next">다음</a>')
-    return '      <nav class="pager" aria-label="페이지 이동">' + "".join(parts) + "</nav>"
+        parts.append(f'<a href="{esc(path_for(current + 1))}" rel="next">Next</a>')
+    return '      <nav class="pager" aria-label="Pagination">' + "".join(parts) + "</nav>"
 
 
 def feed_block(posts: list[dict], heading: str, note: str = "") -> str:
@@ -1106,8 +1201,8 @@ def build_index(posts: list[dict], all_posts: list[dict]) -> None:
     total_pages = max(1, -(-len(posts) // PAGE_SIZE))
     for page in range(1, total_pages + 1):
         chunk = posts[(page - 1) * PAGE_SIZE : page * PAGE_SIZE]
-        heading = "최신 글"
-        note = f"전체 {len(posts)}편" if page == 1 else f"{page}페이지"
+        heading = "Latest Posts"
+        note = f"{len(posts)} articles in total" if page == 1 else f"Page {page}"
         body = feed_block(chunk, heading, note)
 
         def path_for(p):
@@ -1115,7 +1210,7 @@ def build_index(posts: list[dict], all_posts: list[dict]) -> None:
 
         body += "\n" + pager(page, total_pages, path_for)
         canonical = "/" if page == 1 else f"/page/{page}/"
-        page_title = SITE_TITLE if page == 1 else f"{SITE_TITLE} · {page}페이지"
+        page_title = SITE_TITLE if page == 1 else f"{SITE_TITLE} · Page {page}"
         content = f"""<main class="wrap main">
   <div class="content">
 {body}
@@ -1141,7 +1236,7 @@ def build_categories(posts: list[dict]) -> None:
             chunk = items[(page - 1) * PAGE_SIZE : page * PAGE_SIZE]
             if not chunk and page == 1:
                 chunk = []
-            note = f"{len(items)}편"
+            note = f"{len(items)} articles"
 
             def path_for(p, _slug=slug):
                 return site_path(f"/category/{_slug}/") if p == 1 else site_path(f"/category/{_slug}/page/{p}/")
@@ -1153,8 +1248,8 @@ def build_categories(posts: list[dict]) -> None:
                 body = (
                     '      <div class="section-head"><h1 class="section-title">'
                     + esc(name)
-                    + '</h1><span class="section-note">0편</span></div>'
-                    '<div class="feed"><div class="empty">아직 이 카테고리에 글이 없습니다.</div></div>'
+                    + '</h1><span class="section-note">0 articles</span></div>'
+                    '<div class="feed"><div class="empty">No articles in this category yet.</div></div>'
                 )
             intro = f'<p class="category-intro">{esc(meta.get("description") or "")}</p>' if meta.get("description") else ""
             content = f"""<main class="wrap main">
@@ -1164,7 +1259,7 @@ def build_categories(posts: list[dict]) -> None:
   </div>
 {sidebar(posts)}
 </main>"""
-            page_title = f"{name} · {SITE_TITLE}" if page == 1 else f"{name} · {page}페이지 · {SITE_TITLE}"
+            page_title = f"{name} · {SITE_TITLE}" if page == 1 else f"{name} · Page {page} · {SITE_TITLE}"
             path = f"/category/{slug}/index.html" if page == 1 else f"/category/{slug}/page/{page}/index.html"
             canonical = f"/category/{slug}/" if page == 1 else f"/category/{slug}/page/{page}/"
             write(path, layout(title=page_title, description=meta.get("description") or SITE_DESC,
@@ -1192,20 +1287,20 @@ def build_posts(posts: list[dict]) -> None:
                 for r in related
             )
             related_html = f"""  <section class="related">
-    <h2 class="related-head">함께 읽으면 좋은 글</h2>
+    <h2 class="related-head">Related Reading</h2>
     <div class="related-grid">
 {cards}
     </div>
   </section>"""
 
         prev_html = (
-            f'<a href="{esc(site_path(f"/posts/{newer["slug"]}/"))}"><span class="label">최신 글</span>'
+            f'<a href="{esc(site_path(f"/posts/{newer["slug"]}/"))}"><span class="label">Newer post</span>'
             f'<span class="title">{esc(newer["title"])}</span></a>'
             if newer
             else '<span class="is-empty"></span>'
         )
         next_html = (
-            f'<a href="{esc(site_path(f"/posts/{older["slug"]}/"))}"><span class="label">이전 글</span>'
+            f'<a href="{esc(site_path(f"/posts/{older["slug"]}/"))}"><span class="label">Older post</span>'
             f'<span class="title">{esc(older["title"])}</span></a>'
             if older
             else '<span class="is-empty"></span>'
@@ -1233,7 +1328,7 @@ def build_posts(posts: list[dict]) -> None:
                 "image": abs_url(hero),                "mainEntityOfPage": {"@type": "WebPage", "@id": abs_url(f"/posts/{post['slug']}/")},
                 "articleSection": post["category"]["name"],
                 "keywords": ", ".join(post["tags"]),
-                "inLanguage": "ko",
+                "inLanguage": "en",
             },
             ensure_ascii=False,
             indent=2,
@@ -1242,8 +1337,8 @@ def build_posts(posts: list[dict]) -> None:
         content = f"""<main class="wrap main">
   <div class="content">
     <article class="article">
-      <nav class="breadcrumb" aria-label="위치">
-        <a href="{esc(site_path('/'))}">홈</a><span class="sep">›</span>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{esc(site_path('/'))}">Home</a><span class="sep">›</span>
         <a href="{esc(site_path('/category/' + post['category']['slug'] + '/'))}">{esc(post['category']['name'])}</a>
       </nav>
       <h1 class="article-title">{esc(post['title'])}</h1>
@@ -1254,7 +1349,7 @@ def build_posts(posts: list[dict]) -> None:
         <span class="dot"></span>
         <span>{esc(post['category']['name'])}</span>
         <span class="dot"></span>
-        <span>⏱ {post['reading']}분 읽기</span>
+        <span>⏱ {post['reading']} min read</span>
       </div>
       <p class="article-lead">{esc(post['summary'])}</p>
       <figure class="article-hero"><img src="{esc(site_path(hero))}" alt="{esc(post['title'])}" width="880" height="495"></figure>
@@ -1295,61 +1390,61 @@ def build_static_pages(posts: list[dict]) -> None:
     about = f"""<main class="wrap main">
   <div class="content">
     <div class="page">
-      <h1 class="page-title">소개</h1>
-      <p class="page-lead">{esc(SITE_TAGLINE)} — Global Free Magazine은 출근길과 퇴근길에 맞춰 매일 두 번(06:00 · 17:00) AI, 글로벌 경제, 테크 산업의 핵심 변화를 정리하는 인사이트 매거진입니다.</p>
+      <h1 class="page-title">About</h1>
+      <p class="page-lead">{esc(SITE_TAGLINE)} — Global Free Magazine publishes twice a day (06:00 and 17:00 KST), timed to the commute, on the shifts that matter in AI, the global economy, and the technology industry.</p>
 
-      <h2>무엇을 다루나요</h2>
+      <h2>What We Cover</h2>
       <ul class="principles-list">
         <li>
           <span class="p-num">01</span>
-          <div><strong>AI · 테크</strong><p>모델과 에이전트, 반도체, 클라우드, 개발 도구가 실제 사업과 일의 방식을 어떻게 바꾸는지 다룹니다.</p></div>
+          <div><strong>AI · Tech</strong><p>How models and agents, semiconductors, cloud, and developer tools change the way businesses and work actually operate.</p></div>
         </li>
         <li>
           <span class="p-num">02</span>
-          <div><strong>글로벌 경제</strong><p>금리와 환율, 무역과 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지 짚어봅니다.</p></div>
+          <div><strong>Global Macro</strong><p>How rates, currencies, trade, and policy interlock with the flow of capital into the technology industry.</p></div>
         </li>
         <li>
           <span class="p-num">03</span>
-          <div><strong>시장 분석</strong><p>밸류체인과 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지 정리합니다.</p></div>
+          <div><strong>Markets · Finance</strong><p>What the market is pricing right now, read through value chains, earnings, and flows.</p></div>
         </li>
       </ul>
 
-      <h2>어떻게 쓰나요</h2>
-      <p>매일 아침·저녁 국내외 주요 테크·경제 뉴스의 헤드라인을 수집하고, 그중 구조적으로 의미 있는 주제를 골라 분석합니다. 숫자와 인용은 원문 출처를 확인한 뒤에만 쓰고, 확인되지 않은 수치는 추정임을 밝힙니다.</p>
+      <h2>How We Report</h2>
+      <p>Every morning and evening we collect headlines from major technology and business outlets at home and abroad, then choose the topics with structural significance and analyze them. Figures and quotes are used only after checking the original source, and any unverified number is labeled as an estimate.</p>
 
-      <h2>운영 원칙</h2>
+      <h2>Editorial &amp; Operating Principles</h2>
       <ul class="principles-list">
         <li>
           <span class="p-num">1</span>
-          <div><strong>사실과 해석을 구분합니다</strong><p>확인된 사실, 업계의 추정, 필자의 해석을 문장 안에서 분명하게 구분해 씁니다.</p></div>
+          <div><strong>We separate fact from interpretation</strong><p>Verified facts, industry estimates, and the writer's interpretation are kept clearly apart within the sentence.</p></div>
         </li>
         <li>
           <span class="p-num">2</span>
-          <div><strong>단정하지 않습니다</strong><p>방향성과 시나리오는 제시하되, 특정 가격이나 시점을 단정하지 않습니다.</p></div>
+          <div><strong>We do not make predictions in absolutes</strong><p>Directions and scenarios are offered; a specific price or date is not asserted.</p></div>
         </li>
         <li>
           <span class="p-num">3</span>
-          <div><strong>투자 권유가 아닙니다</strong><p>모든 글은 정보 제공 목적이며, 특정 종목이나 자산의 매수·매도 추천이 아닙니다.</p></div>
+          <div><strong>This is not investment advice</strong><p>Every article is for information only and is not a recommendation to buy or sell any security or asset.</p></div>
         </li>
         <li>
           <span class="p-num">4</span>
-          <div><strong>광고와 편집을 분리합니다</strong><p>광고·제휴는 콘텐츠 영역과 명확히 구분해 표시하며, 글의 논조에 영향을 주지 않습니다.</p></div>
+          <div><strong>Advertising stays separate from editorial</strong><p>Advertisements and partnerships are labeled and kept apart from content, and never influence our arguments.</p></div>
         </li>
         <li>
           <span class="p-num">5</span>
-          <div><strong>오류는 즉시 정정합니다</strong><p>사실관계 오류가 확인되면 해당 글에 정정 내용과 수정 시점을 투명하게 남깁니다.</p></div>
+          <div><strong>We correct errors immediately</strong><p>When a factual error is confirmed, the correction and the time of revision are recorded transparently in the article.</p></div>
         </li>
       </ul>
 
-      <h2>운영</h2>
-      <p>{esc(SITE_TITLE)}은 개인이 운영하는 블로그입니다. 별도의 투자 자문이나 유료 리서치를 제공하지 않습니다.</p>
+      <h2>Operations</h2>
+      <p>{esc(SITE_TITLE)} is a personally operated publication. We do not provide investment advice or paid research.</p>
       <div class="info-grid">
-        <div class="info-box"><div class="k">운영</div><div class="v">{esc(AUTHOR)}</div></div>
-        <div class="info-box"><div class="k">문의</div><div class="v"><a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a></div></div>
-        <div class="info-box"><div class="k">발행 주기</div><div class="v">매일 2편 (06:00 · 17:00 KST)</div></div>
-        <div class="info-box"><div class="k">언어</div><div class="v">한국어</div></div>
+        <div class="info-box"><div class="k">Publisher</div><div class="v">{esc(AUTHOR)}</div></div>
+        <div class="info-box"><div class="k">Contact</div><div class="v"><a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a></div></div>
+        <div class="info-box"><div class="k">Publishing cadence</div><div class="v">2 posts a day (06:00 · 17:00 KST)</div></div>
+        <div class="info-box"><div class="k">Language</div><div class="v">English</div></div>
       </div>
-      <p class="muted" style="margin-top:22px">최종 수정: {SITE_BUILD_DATE}</p>
+      <p class="muted" style="margin-top:22px">Last updated: {SITE_BUILD_DATE}</p>
     </div>
   </div>
 {sidebar(posts)}
@@ -1358,106 +1453,106 @@ def build_static_pages(posts: list[dict]) -> None:
     privacy = f"""<main class="wrap main">
   <div class="content">
     <div class="page">
-      <h1 class="page-title">개인정보처리방침</h1>
-      <p class="page-lead">{esc(SITE_TITLE)}(이하 "사이트")은 이용자의 개인정보를 소중히 다루며, 관련 법령을 준수합니다. 본 방침은 사이트가 어떤 정보를 수집하고 어떻게 이용하는지 설명합니다.</p>
+      <h1 class="page-title">Privacy Policy</h1>
+      <p class="page-lead">{esc(SITE_TITLE)} (the "Site") treats your personal information with care and complies with applicable law. This policy explains what information the Site collects and how it is used.</p>
 
-      <h2>1. 수집하는 정보</h2>
-      <p>사이트는 회원가입 기능이 없으며, 이름·주민등록번호·주소 등 개인을 식별하는 정보를 직접 수집하지 않습니다. 다만 다음 정보가 자동으로 생성·수집될 수 있습니다.</p>
+      <h2>1. Information We Collect</h2>
+      <p>The Site has no sign-up function and does not directly collect information that identifies you, such as your name, resident registration number, or address. The following information may nevertheless be generated and collected automatically.</p>
       <ul>
-        <li>접속 기록: IP 주소, 브라우저 종류와 버전, 운영체제, 방문 일시, 방문 페이지, 유입 경로</li>
-        <li>쿠키 및 이와 유사한 기술로 저장되는 정보(아래 3항 참조)</li>
+        <li>Access logs: IP address, browser type and version, operating system, time of visit, pages visited, referring source</li>
+        <li>Information stored through cookies and similar technologies (see section 3)</li>
       </ul>
 
-      <h2>2. 이용 목적</h2>
+      <h2>2. Purpose of Use</h2>
       <ul>
-        <li>사이트 운영 및 콘텐츠 품질 개선을 위한 통계 분석</li>
-        <li>광고 게재 및 부정 클릭·부정 트래픽 방지</li>
-        <li>문의 응대</li>
+        <li>Statistical analysis to operate the Site and improve the quality of its content</li>
+        <li>Delivery of advertising and prevention of invalid clicks and invalid traffic</li>
+        <li>Responding to inquiries</li>
       </ul>
 
-      <h2>3. 쿠키와 제3자 광고</h2>
-      <p>사이트는 Google AdSense를 통해 광고를 게재할 수 있습니다. Google을 포함한 제3자 판매자는 쿠키를 사용하여 이용자가 본 사이트 또는 다른 사이트를 방문한 기록을 바탕으로 광고를 게재합니다.</p>
+      <h2>3. Cookies and Third-Party Advertising</h2>
+      <p>The Site may serve advertising through Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this Site or other sites.</p>
       <ul>
-        <li>Google은 광고 게재를 위해 쿠키(예: DoubleClick 쿠키)를 사용합니다.</li>
-        <li>이용자는 <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google 광고 설정</a>에서 맞춤 광고를 비활성화할 수 있습니다.</li>
-        <li>제3자 광고 사업자의 쿠키 사용을 거부하려면 <a href="https://www.aboutads.info/choices/" rel="nofollow noopener" target="_blank">aboutads.info</a>를 방문하거나 브라우저 설정에서 쿠키를 차단할 수 있습니다.</li>
-        <li>Google의 데이터 사용 방식은 <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">Google 파트너 사이트 정책</a>에서 확인할 수 있습니다.</li>
+        <li>Google uses cookies (such as the DoubleClick cookie) to serve ads.</li>
+        <li>You can opt out of personalized advertising in <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google Ads Settings</a>.</li>
+        <li>To refuse third-party vendors' use of cookies, visit <a href="https://www.aboutads.info/choices/" rel="nofollow noopener" target="_blank">aboutads.info</a> or block cookies in your browser settings.</li>
+        <li>How Google uses data is described in <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">Google's partner sites policy</a>.</li>
       </ul>
-      <p>쿠키를 차단해도 사이트의 글을 읽는 데에는 지장이 없으며, 일부 광고가 이용자의 관심사와 무관하게 표시될 수 있습니다.</p>
+      <p>Blocking cookies does not prevent you from reading articles on the Site; some ads may simply be shown without reference to your interests.</p>
 
-      <h2>4. 보관 및 파기</h2>
-      <p>사이트가 직접 보관하는 개인정보는 없으며, 문의 과정에서 이용자가 자발적으로 보낸 이메일은 문의 처리 목적 범위에서만 보관하고 목적 달성 후 지체 없이 파기합니다.</p>
+      <h2>4. Retention and Deletion</h2>
+      <p>The Site holds no personal information of its own. Email you voluntarily send in the course of an inquiry is retained only within the scope of handling that inquiry and is deleted without delay once the purpose is met.</p>
 
-      <h2>5. 제3자 제공</h2>
-      <p>사이트는 이용자의 개인정보를 제3자에게 판매하거나 제공하지 않습니다. 다만 광고 게재와 통계 분석을 위해 Google LLC 등 수탁 서비스가 쿠키 기반 정보를 처리할 수 있습니다.</p>
+      <h2>5. Provision to Third Parties</h2>
+      <p>The Site does not sell or provide your personal information to third parties. For ad delivery and statistical analysis, service providers such as Google LLC may process cookie-based information.</p>
 
-      <h2>6. 아동의 개인정보</h2>
-      <p>사이트는 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>
+      <h2>6. Children's Privacy</h2>
+      <p>The Site is not directed at children under 14 and does not intentionally collect their personal information.</p>
 
-      <h2>7. 이용자의 권리</h2>
-      <p>이용자는 언제든지 브라우저 설정을 통해 쿠키 저장을 거부하거나 삭제할 수 있습니다. 개인정보와 관련한 문의는 아래 연락처로 보내 주시면 30일 이내에 답변합니다.</p>
+      <h2>7. Your Rights</h2>
+      <p>You may refuse or delete cookies at any time through your browser settings. Inquiries about personal information sent to the contact below are answered within 30 days.</p>
 
-      <h2>8. 문의처</h2>
+      <h2>8. Contact</h2>
       <ul>
-        <li>운영자: {esc(AUTHOR)}</li>
-        <li>이메일: <a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a></li>
+        <li>Publisher: {esc(AUTHOR)}</li>
+        <li>Email: <a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a></li>
       </ul>
 
-      <h2>9. 고지 의무</h2>
-      <p>본 방침의 내용이 추가·삭제·수정될 경우 시행일 최소 7일 전에 사이트를 통해 공지합니다. 다만 이용자에게 불리한 중요한 변경은 30일 전에 공지합니다.</p>
-      <p class="muted">시행일: {SITE_BUILD_DATE} · 최종 수정: {SITE_BUILD_DATE}</p>
+      <h2>9. Notification of Changes</h2>
+      <p>If this policy is amended, the change is announced on the Site at least 7 days before it takes effect. Material changes that disadvantage users are announced 30 days in advance.</p>
+      <p class="muted">Effective: {SITE_BUILD_DATE} · Last updated: {SITE_BUILD_DATE}</p>
     </div>
   </div>
 {sidebar(posts)}
 </main>"""
 
-    contact_href = f"mailto:{CONTACT_EMAIL}?subject=" + quote(f"{SITE_TITLE} 문의")
+    contact_href = f"mailto:{CONTACT_EMAIL}?subject=" + quote(f"{SITE_TITLE} inquiry")
     contact = f"""<main class="wrap main">
   <div class="content">
     <div class="page">
-      <h1 class="page-title">문의</h1>
-      <p class="page-lead">보도자료, 제보, 오류 정정, 광고·제휴 문의를 모두 이메일로 받습니다. 영업일 기준 2일 이내에 답변드립니다.</p>
+      <h1 class="page-title">Contact</h1>
+      <p class="page-lead">Press releases, tips, corrections, and advertising or partnership inquiries are all handled by email. We reply within two business days.</p>
 
       <div class="info-grid">
-        <div class="info-box"><div class="k">이메일</div><div class="v"><a href="{esc(contact_href)}">{esc(CONTACT_EMAIL)}</a></div></div>
-        <div class="info-box"><div class="k">답변 시간</div><div class="v">영업일 기준 2일 이내</div></div>
+        <div class="info-box"><div class="k">Email</div><div class="v"><a href="{esc(contact_href)}">{esc(CONTACT_EMAIL)}</a></div></div>
+        <div class="info-box"><div class="k">Response time</div><div class="v">Within 2 business days</div></div>
       </div>
 
-      <h2>이런 내용을 보내 주세요</h2>
+      <h2>What to Send</h2>
       <ul>
-        <li><strong>제보·보도자료</strong> — 새로운 기술, 시장 변화, 산업 이슈에 관한 자료</li>
-        <li><strong>오류 정정</strong> — 기사에 담긴 사실관계의 오류와 근거 자료. 확인 후 해당 글에 정정 내용을 남깁니다.</li>
-        <li><strong>광고·제휴</strong> — 게재 위치와 형식, 기간을 함께 적어 주시면 됩니다. 광고 표시는 명확히 구분합니다.</li>
-        <li><strong>저작권</strong> — 인용 범위나 출처 표기에 문제가 있다고 판단되는 경우</li>
+        <li><strong>Tips and press releases</strong> — material on new technology, market shifts, and industry issues</li>
+        <li><strong>Corrections</strong> — factual errors in an article, with supporting material. After verification we record the correction in that article.</li>
+        <li><strong>Advertising and partnerships</strong> — include placement, format, and period. Advertising is always clearly labeled.</li>
+        <li><strong>Copyright</strong> — if you believe a citation or attribution is improper</li>
       </ul>
 
-      <h2>답변이 어려운 경우</h2>
-      <p>특정 종목의 매수·매도 시점을 묻는 질문, 투자 자문 요청, 개인적인 법률·세무 상담에는 답변드리지 않습니다. 사이트의 모든 글은 정보 제공 목적의 분석이며 투자 권유가 아닙니다.</p>
+      <h2>What We Cannot Answer</h2>
+      <p>We do not answer questions about when to buy or sell a specific security, requests for investment advice, or personal legal or tax advice. Every article on the Site is analysis for information purposes and not a recommendation.</p>
 
-      <p class="muted" style="margin-top:26px">이메일 제목에 문의 유형을 적어 주시면 더 빠르게 확인할 수 있습니다.</p>
+      <p class="muted" style="margin-top:26px">Putting the type of inquiry in the subject line helps us respond faster.</p>
     </div>
   </div>
 {sidebar(posts)}
 </main>"""
 
-    write("about/index.html", layout(title="소개", description=f"{SITE_TITLE}은 AI·글로벌 경제·테크 인사이트를 매일 정리하는 블로그입니다.",
+    write("about/index.html", layout(title="About", description=f"{SITE_TITLE} publishes AI, global macro, and technology insight twice a day.",
                                     content=about, canonical_path="/about/", active="about"))
-    write("privacy/index.html", layout(title="개인정보처리방침", description=f"{SITE_TITLE} 개인정보처리방침 — 쿠키, Google AdSense, 제3자 광고 안내.",
+    write("privacy/index.html", layout(title="Privacy Policy", description=f"{SITE_TITLE} privacy policy — cookies, Google AdSense, and third-party advertising.",
                                       content=privacy, canonical_path="/privacy/", active=""))
-    write("contact/index.html", layout(title="문의", description=f"{SITE_TITLE} 문의 — 제보, 오류 정정, 광고·제휴.",
+    write("contact/index.html", layout(title="Contact", description=f"{SITE_TITLE} contact — tips, corrections, advertising and partnerships.",
                                       content=contact, canonical_path="/contact/", active="contact"))
 
     notfound = f"""<main class="wrap main">
   <div class="content">
     <div class="page notfound">
       <div class="code">404</div>
-      <p>찾으시는 페이지가 없습니다. 주소가 바뀌었거나 삭제된 글일 수 있습니다.</p>
-      <a class="btn" href="{esc(site_path('/'))}">최신 글로 돌아가기</a>
+      <p>The page you are looking for does not exist. The address may have changed or the article may have been removed.</p>
+      <a class="btn" href="{esc(site_path('/'))}">Back to the latest posts</a>
     </div>
   </div>
   <aside class="sidebar"></aside>
 </main>"""
-    write("404.html", layout(title="페이지를 찾을 수 없습니다", description=SITE_DESC,
+    write("404.html", layout(title="Page not found", description=SITE_DESC,
                              content=notfound, canonical_path="/404.html"))
 
 
@@ -1500,8 +1595,8 @@ def build_feeds(posts: list[dict]) -> None:
         ads_txt = f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n"
     else:
         ads_txt = (
-            "# ads.txt — config.json 의 adsense_client 에 승인된 퍼블리셔 ID(ca-pub-...)를 넣고\n"
-            "# 다시 빌드하면 Google AdSense 용 레코드가 자동으로 생성됩니다.\n"
+            "# ads.txt — put the approved publisher ID (ca-pub-...) into adsense_client in config.json\n"
+            "# and rebuild to generate the Google AdSense record automatically.\n"
         )
     write("ads.txt", ads_txt)
 
@@ -1524,7 +1619,7 @@ def build_feeds(posts: list[dict]) -> None:
         f"    <title>{esc(SITE_TITLE)}</title>\n"
         f"    <link>{esc(abs_url('/'))}</link>\n"
         f"    <description>{esc(SITE_DESC)}</description>\n"
-        "    <language>ko</language>\n"
+        "    <language>en</language>\n"
         f"    <lastBuildDate>{(posts[0]['date'] if posts else now_kst()).strftime('%a, %d %b %Y %H:%M:%S %z')}</lastBuildDate>\n"
         f'    <atom:link href="{esc(abs_url("/feed.xml"))}" rel="self" type="application/rss+xml"/>\n'
         f"{items}\n"

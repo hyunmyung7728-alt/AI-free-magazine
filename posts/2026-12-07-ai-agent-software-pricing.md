@@ -1,36 +1,36 @@
 ---
-title: "AI 에이전트가 기업 소프트웨어 지출의 규칙을 바꾸고 있다"
+title: "AI Agents Are Rewriting the Rules of Enterprise Software Spending"
 date: 2026-12-07 08:00
-category: AI · 테크
-summary: "소프트웨어 가격표의 기준이 '사람 수'에서 '끝난 일'로 옮겨가고 있습니다. 에이전트 도입이 만든 과금 구조의 긴장과, 기업이 계약서에 미리 써 넣어야 할 조항을 정리했습니다."
-tags: [AI 에이전트, SaaS, 과금 모델, 기업 소프트웨어, 생산성]
+category: AI · Tech
+summary: "Software price tags are shifting from headcount to completed work. Here is the tension in billing models that agent adoption has created, and the clauses enterprises should write into contracts in advance."
+tags: [AI agents, SaaS, pricing models, enterprise software, productivity]
 featured: true
 ---
 
-## 핵심 요약
+## Executive Summary
 
-- 기업 소프트웨어의 과금 단위가 **사용자 좌석(seat)** 에서 **실행된 업무(outcome)** 로 이동하고 있습니다.
-- AI 에이전트는 사람 대신 화면을 조작하고 여러 시스템을 오가기 때문에, 계정 수만으로는 창출된 가치를 측정하기 어렵습니다.
-- 공급자에게는 매출이 사용량에 연동되는 기회이자 변동성이고, 구매자에게는 비용 예측이 어려워지는 위험입니다.
-- 결국 승부는 가격표가 아니라 **"무엇을 결과로 인정할 것인가"를 계약서에 정의하는 능력**에서 갈립니다.
+- The billing unit for enterprise software is moving from the **user seat** to the **executed outcome**.
+- AI agents operate screens and move across systems in place of people, so the number of accounts no longer measures the value created.
+- For vendors this is revenue tied to usage — an opportunity and a source of volatility. For buyers it is a risk of unpredictable cost.
+- The contest will be decided not by the price list but by **the ability to define in a contract what counts as a result**.
 
-## 시장 및 산업에 미치는 시사점
+## Market & Industry Implications
 
-지난 20년 기업 소프트웨어의 가격은 놀랍도록 단순한 공식 위에 서 있었습니다. 사용자 수 × 월 단가. 이 구조는 구매자에게 예측 가능한 예산을, 판매자에게 반복 매출을 주었고, 양쪽 모두에게 "더 많은 사람이 쓰면 더 많은 가치"라는 직관을 심어 주었습니다. 그런데 에이전트가 이 공식의 분모를 흔들고 있습니다. 에이전트는 사람 한 명의 좌석 안에서 수백 건의 작업을 실행할 수 있고, 반대로 사람 열 명이 에이전트 하나를 함께 쓸 수도 있습니다. 좌석 수와 실제 사용량 사이의 연결이 끊어지는 순간, 라이선스 기반 가격은 더 이상 가치를 대표하지 못합니다.
+For twenty years, enterprise software pricing rested on a remarkably simple formula: number of users × monthly price. It gave buyers a predictable budget and sellers recurring revenue, and it planted in both a simple intuition — more people using it means more value. Agents are shaking the denominator of that formula. A single agent can execute hundreds of tasks inside one human's seat, and conversely ten people can share one agent. Once the link between seat count and actual usage breaks, per-license pricing stops representing value.
 
-공급자들이 택하는 방향은 크게 세 가지입니다. 첫째, **사용량 과금**입니다. 토큰, 액션, 워크플로 실행 횟수를 단위로 삼습니다. 매출이 실제 소비와 붙기 때문에 성장은 정직해지지만, 추론 원가가 매출원가로 들어오면서 마진 구조가 제조업에 가까워집니다. 둘째, **결과 기반 과금**입니다. "처리된 청구서 1건", "해결된 고객 문의 1건"처럼 업무의 완료를 단위로 삼습니다. 구매자에게는 가장 설득력이 있지만, 결과의 정의와 측정 방법을 두고 협상이 길어집니다. 셋째, **하이브리드**입니다. 기본 플랫폼료로 예측 가능성을 주고, 초과분만 사용량으로 청구합니다. 지금 시장에서 가장 빠르게 퍼지는 형태입니다.
+Vendors are heading in three broad directions. First, **usage-based pricing** — tokens, actions, or workflow executions as the unit. Revenue tracks real consumption, which makes growth honest, but inference costs enter cost of goods sold and the margin structure starts to resemble manufacturing. Second, **outcome-based pricing** — "one invoice processed," "one support ticket resolved." It is the most persuasive argument to buyers, but negotiations over how to define and measure the outcome run long. Third, **hybrid** — a platform fee that provides predictability plus usage charges above a threshold. This is the form spreading fastest in the market today.
 
-문제는 구매자 쪽에 있습니다. 좌석 라이선스는 예산을 미리 확정할 수 있었지만, 사용량 과금은 조직의 사용 습관에 따라 청구서가 달라집니다. 에이전트가 잘못된 루프에 들어가 같은 작업을 반복하면 비용은 조용히 늘어납니다. 그래서 최근 계약에서는 **예산 상한선, 승인 임계값, 자동 중단 조건**이 기술 요구사항만큼 중요해졌습니다. 반대로 공급자에게도 부담이 있습니다. 결과 기반 과금은 매출 인식 시점을 뒤로 미루고, 사용량 과금은 고객의 비용 절감 노력이 곧 자기 매출 감소로 이어집니다. "고객이 아껴 쓰면 우리 매출이 줄어드는" 구조를 어떻게 상쇄할지가 새로운 설계 과제가 되었습니다.
+The problem sits on the buyer's side. Seat licenses let you fix a budget in advance; usage pricing makes the invoice depend on how the organization actually behaves. If an agent gets stuck in a loop and repeats the same task, costs rise quietly. That is why **budget ceilings, approval thresholds, and automatic stop conditions** have become as important in recent contracts as technical requirements. Vendors face pressure too. Outcome-based pricing pushes revenue recognition into the future, and usage-based pricing means a customer's cost-cutting effort is a direct hit to the vendor's revenue. How to offset the "if customers economize, we earn less" structure is the new design problem.
 
-또 하나 주목할 변화는 **도입의 단위**입니다. 과거에는 부서별로 라이선스를 사고 IT가 계정을 발급했습니다. 이제는 하나의 에이전트가 회계·영업·고객지원 시스템을 가로지르기 때문에, 도입 결정이 개별 부서가 아니라 데이터 접근 권한을 가진 중앙 조직으로 올라갑니다. 이는 판매 사이클을 길게 만들지만, 한번 정착하면 교체 비용이 커지는 효과도 있습니다. 중간 관리자 계층이 줄고 "에이전트를 감독하는 역할"이 새로 생기는 것도 같은 맥락입니다.
+Another change worth noting is **the unit of adoption**. In the past, departments bought licenses and IT issued accounts. Now a single agent crosses finance, sales, and support systems, so the decision rises from individual departments to a central organization that controls data access. That lengthens sales cycles but raises switching costs once the agent is embedded. The shrinking layer of middle management and the emergence of a new role — supervising agents — belong to the same shift.
 
-## 개인과 투자자가 주목할 포인트
+## Key Takeaways for Investors
 
-- **SaaS 기업의 지표 해석이 달라집니다.** 좌석 수 증가율이 둔화되는데 매출이 유지된다면, 사용량·결과 기반 과금으로 전환하고 있다는 신호일 수 있습니다. 다만 그 경우 매출총이익률이 함께 내려가는지 반드시 확인해야 합니다.
-- **순매출유지율(NRR)의 의미가 갈립니다.** 사용량 과금에서는 고객이 절약할수록 NRR이 낮아질 수 있습니다. NRR 하락이 이탈인지 절약인지 구분해 읽어야 합니다.
-- **도입 기업은 비용 가드레일을 먼저 설계하십시오.** 에이전트별 월 예산, 승인 없이 실행 가능한 작업 범위, 실패 시 재시도 횟수 상한을 계약과 설정에 함께 못 박는 것이 좋습니다.
-- **직무 설계의 변화를 봅니다.** 반복 업무가 줄어든 자리에 '예외 처리'와 '검수' 업무가 생깁니다. 이 두 업무의 비중이 곧 자동화의 실제 성숙도입니다.
+- **SaaS metrics need a different reading.** If seat growth slows while revenue holds, it may signal a shift to usage- or outcome-based billing. In that case, check whether gross margin is falling alongside.
+- **Net revenue retention means something different now.** Under usage pricing, NRR can fall as customers economize. Read a decline carefully: churn or savings?
+- **Buyers should design cost guardrails first.** Put a monthly budget per agent, the scope of actions allowed without approval, and a cap on retries after failure into both the contract and the configuration.
+- **Watch how job design changes.** Where repetitive work shrinks, exception handling and review work appear. The share of those two tasks is the real measure of automation maturity.
 
-## 한줄평
+## Bottom Line
 
-> 기업용 소프트웨어 과금이 사용자 수 기준에서 AI 작업 건수·성과 기준으로 바뀌고 있어, 도입 기업은 단가표보다 실제 사용량 한도와 추가 과금 조건을 먼저 확인해야 할 것 같습니다.
+> Enterprise software billing is moving from seats to AI task volume and outcomes, so buyers look likely to need to check actual usage caps and overage terms before the unit price on the rate card.

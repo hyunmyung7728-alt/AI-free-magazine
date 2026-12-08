@@ -1,38 +1,38 @@
 ---
-title: "온디바이스 AI의 진짜 쟁점은 비용이 아니라 데이터 주권이다"
+title: "The Real Battleground in On-Device AI Is Data Sovereignty, Not Cost"
 date: 2026-12-03 08:00
-category: AI · 테크
-summary: "모델을 기기 안으로 옮기는 이유는 클라우드 요금만이 아닙니다. 민감한 데이터가 밖으로 나가지 않아야 하는 규제·신뢰의 문제가 온디바이스 AI 확산을 이끌고 있습니다."
-tags: [온디바이스 AI, 프라이버시, NPU, 데이터 주권, 규제]
+category: AI · Tech
+summary: "Moving models onto the device is about more than cloud bills. Regulatory and trust requirements that keep sensitive data inside the device are what is actually pulling on-device AI into the enterprise mainstream."
+tags: [on-device AI, privacy, NPU, data sovereignty, regulation]
 ---
 
-## 핵심 요약
+## Executive Summary
 
-- 온디바이스 AI의 1차 동기는 지연 시간과 비용이지만, **기업 도입을 결정하는 요인은 데이터 통제**입니다.
-- 민감한 문서·음성·의료·금융 정보는 클라우드로 보내는 순간 규제와 내부 정책의 대상이 됩니다.
-- 그래서 실무에서는 **하이브리드 라우팅**이 표준이 되고 있습니다. 기기에서 처리할 것과 서버로 보낼 것을 나누는 설계입니다.
-- 투자 관점에서는 모델 성능보다 **NPU 탑재율, 메모리 대역폭, OS 수준의 통합**이 더 중요한 지표입니다.
+- The first motive for on-device AI is latency and cost, but **what decides enterprise adoption is control over data**.
+- Sensitive documents, voice, medical and financial records fall under regulation and internal policy the moment they are sent to the cloud.
+- That is why **hybrid routing** is becoming standard in practice: a design that splits what runs on the device from what goes to the server.
+- For investors, **NPU attach rates, memory bandwidth, and OS-level integration** are more meaningful indicators than model benchmarks.
 
-## 시장 및 산업에 미치는 시사점
+## Market & Industry Implications
 
-온디바이스 AI는 흔히 "인터넷 없이도 되는 AI"로 소개됩니다. 맞는 말이지만 핵심은 아닙니다. 클라우드 추론 비용이 내려가고 네트워크가 빨라질수록, 단순한 비용·속도 논리만으로는 기기 안에서 모델을 돌릴 이유가 줄어듭니다. 그런데도 스마트폰·노트북·자동차·산업용 기기에 NPU가 계속 들어가는 이유는 따로 있습니다. **데이터가 기기를 떠나지 않아야 하는 요구**가 점점 커지고 있기 때문입니다.
+On-device AI is usually pitched as "AI that works without the internet." That is true, but it is not the point. The cheaper cloud inference gets and the faster networks become, the weaker the pure cost-and-speed case for running models on the device. Yet NPUs keep shipping into phones, laptops, cars, and industrial equipment for a different reason: **the requirement that data never leave the device** keeps growing.
 
-기업 입장에서 이 차이는 결정적입니다. 회의 녹음, 계약서 초안, 고객 상담 기록, 의료 영상, 생산 설비 로그 — 이런 데이터는 클라우드 모델에 넣는 순간 개인정보보호법, 산업별 규제, 내부 보안 정책의 검토 대상이 됩니다. 검토에 시간이 걸리고, 책임 소재도 복잡해집니다. 반면 기기 안에서 처리하면 데이터가 외부로 나가지 않으므로, 적어도 "어디로 갔는가"라는 질문은 사라집니다. 기업이 온디바이스 AI에 지불하는 프리미엄은 성능이 아니라 **설명 가능성**에 대한 값입니다.
+For a company, that difference is decisive. Meeting recordings, draft contracts, customer service logs, medical images, production-equipment logs — the moment this data enters a cloud model it becomes subject to personal data protection law, sector-specific regulation, and internal security review. Review takes time and accountability gets complicated. Process the same data on the device and it never leaves, so at least the question "where did it go" disappears. The premium enterprises pay for on-device AI is a price for **explainability**, not for performance.
 
-물론 모든 것을 기기에서 처리할 수는 없습니다. 대형 모델의 추론 능력이 필요한 작업은 여전히 서버가 유리합니다. 그래서 실제 시스템은 대개 세 단계로 나뉩니다. **기기 내 소형 모델 → 사내 전용 서버 → 외부 대형 모델.** 첫 단계에서 처리 가능한 것을 최대한 처리하고, 민감도가 낮은 요청만 밖으로 보내는 구조입니다. 이 라우팅을 누가 결정하느냐가 제품의 경쟁력이 됩니다. 운영체제가 정책을 강제할 수 있다면 기업은 안심하고 도입할 수 있지만, 앱마다 따로 판단한다면 통제가 어려워집니다.
+Not everything can be handled on the device, of course. Work that needs the reasoning capacity of a large model still favors servers. Real systems therefore tend to split into three tiers: **a small on-device model → a dedicated internal server → an external large model.** Handle as much as possible at the first tier and send out only low-sensitivity requests. Whoever controls that routing holds the product advantage. If the operating system can enforce the policy, enterprises can adopt with confidence; if every app decides for itself, control becomes difficult.
 
-기술적 병목은 메모리입니다. 모델을 기기에 올리려면 파라미터를 담을 공간과, 연산 중 데이터를 오가는 대역폭이 필요합니다. 모델을 작게 만드는 양자화·증류 기술이 빠르게 발전하고 있지만, 품질을 유지하면서 크기를 줄이는 데는 한계가 있습니다. 그래서 최근 기기 사양 경쟁은 CPU 클럭보다 **메모리 용량과 대역폭, 그리고 NPU의 전력 효율**에서 벌어집니다. 배터리를 감안하면 "얼마나 빠른가"보다 "한 번 충전으로 얼마나 오래"가 실제 사용성을 결정합니다.
+The technical bottleneck is memory. Putting a model on a device requires room for its parameters and bandwidth for data moving during inference. Quantization and distillation are improving fast, but shrinking a model while holding quality has limits. That is why the device spec race has shifted away from CPU clock speed toward **memory capacity and bandwidth, and the power efficiency of the NPU.** Given the battery, "how fast" matters less for real usability than "how long on a single charge."
 
-규제 환경도 이 흐름을 밀어주고 있습니다. EU의 AI 규제는 고위험 용도에 대한 데이터 거버넌스와 기록 보관을 요구하고, 국내에서도 개인정보 처리의 최소화·목적 제한 원칙이 강조됩니다. 온디바이스 처리는 이런 요구를 구조적으로 충족시키기 쉽습니다. 다만 기기 자체가 안전한 것은 아닙니다. 분실·탈취, 악성 앱의 접근, 모델 파일의 변조 같은 위험이 남아 있어 **기기 수준의 보안과 모델 무결성 검증**이 함께 필요합니다.
+Regulation is pushing in the same direction. The EU's AI rules require data governance and record-keeping for high-risk uses, and Korea keeps emphasizing data minimization and purpose limitation. On-device processing satisfies these requirements structurally. The device itself is not automatically safe, however. Loss and theft, access by malicious apps, and tampering with model files remain real risks, so **device-level security and model integrity verification** are needed alongside.
 
-## 개인과 투자자가 주목할 포인트
+## Key Takeaways for Investors
 
-- **NPU 탑재율과 실제 활용도는 다릅니다.** 하드웨어가 들어가도 이를 쓰는 앱이 없으면 효과가 없습니다. OS 차원의 API 제공 여부를 확인하십시오.
-- **메모리 수요의 새로운 축**입니다. 온디바이스 AI는 고대역폭·저전력 메모리 수요를 늘리는 방향으로 작동합니다.
-- **하이브리드 라우팅 정책**을 가진 기업이 규제 대응에서 유리합니다. 어떤 데이터가 어디로 가는지 문서화되어 있는지가 도입의 전제 조건입니다.
-- 개인 사용자라면 **기기 내 처리 여부를 앱 설정에서 확인**하십시오. 같은 기능이라도 서버 처리와 기기 처리가 나뉘어 있는 경우가 많습니다.
-- 온디바이스 AI를 이유로 한 기기 교체 수요는 생각보다 완만합니다. 교체 사이클은 배터리와 OS 지원 기간이 더 크게 좌우합니다.
+- **NPU attach rates and actual usage are different things.** Hardware that no app uses delivers no benefit. Check whether the OS exposes APIs that make use of it.
+- **A new axis of memory demand.** On-device AI works in the direction of more high-bandwidth, low-power memory demand.
+- **Companies with a documented hybrid routing policy** are better placed on regulation. Knowing which data goes where is a precondition for enterprise deployment.
+- For individual users, **check in app settings whether processing happens on the device.** The same feature is often split between server-side and on-device processing.
+- Replacement demand driven by on-device AI is slower than expected. Upgrade cycles are moved more by battery life and OS support windows.
 
-## 한줄평
+## Bottom Line
 
-> 온디바이스 AI 확산으로 기기 내 데이터 처리 비중이 커지면서, 앞으로는 클라우드 비용 절감보다 개인정보 통제권과 보안 규정이 기업 경쟁력을 가르는 핵심 기준이 될 것 같습니다.
+> As on-device AI raises the share of data processed inside the device, privacy control and security compliance look likely to separate enterprise winners more than cloud cost savings do.

@@ -1,7 +1,7 @@
 {
   "site_title": "Global Free Magazine",
-  "site_tagline": "출퇴근길 AI · 글로벌 경제 · 테크 브리핑",
-  "site_description": "출근길(아침 6시)과 퇴근길(저녁 5시), 하루 두 번 AI·글로벌 경제·테크의 핵심 흐름을 정리해 전하는 인사이트 매거진입니다.",
+  "site_tagline": "AI · Global Economy · Tech, twice a day",
+  "site_description": "An insight magazine that maps the structural shifts in AI, the global economy, and the technology business twice a day — before the morning commute and before the evening one.",
   "base_url": "https://hyunmyung7728-alt.github.io/global-free-magazine",
   "base_path": "/global-free-magazine",
   "adsense_client": "",
@@ -11,22 +11,22 @@
   "contact_email": "hyunmyung7728@gmail.com",
   "categories": [
     {
-      "name": "AI · 테크",
+      "name": "AI · Tech",
       "slug": "ai-tech",
       "color": "#4b45d6",
-      "description": "모델, 에이전트, 반도체, 클라우드까지 — 기술 변화가 실제 사업과 일의 방식에 남기는 흔적을 읽습니다."
+      "description": "From models and agents to semiconductors and cloud — how technological change leaves its mark on how businesses and work actually operate."
     },
     {
-      "name": "글로벌 경제",
+      "name": "Global Macro",
       "slug": "global-economy",
       "color": "#0e7c86",
-      "description": "금리, 환율, 무역, 정책이 기술 산업의 자금 흐름과 어떻게 맞물리는지 정리합니다."
+      "description": "How rates, currencies, trade, and policy interlock with the flow of capital into the technology industry."
     },
     {
-      "name": "시장 분석",
+      "name": "Markets · Finance",
       "slug": "market-analysis",
       "color": "#7c3aed",
-      "description": "밸류체인, 실적, 수급의 관점에서 시장이 지금 무엇을 가격에 반영하고 있는지 살펴봅니다."
+      "description": "What the market is pricing right now, seen through value chains, earnings, and flows."
     }
   ]
 }
