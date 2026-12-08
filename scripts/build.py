@@ -1259,7 +1259,7 @@ def build_categories(posts: list[dict]) -> None:
   </div>
 {sidebar(posts)}
 </main>"""
-            page_title = f"{name} · {SITE_TITLE}" if page == 1 else f"{name} · Page {page} · {SITE_TITLE}"
+            page_title = name if page == 1 else f"{name} · Page {page}"
             path = f"/category/{slug}/index.html" if page == 1 else f"/category/{slug}/page/{page}/index.html"
             canonical = f"/category/{slug}/" if page == 1 else f"/category/{slug}/page/{page}/"
             write(path, layout(title=page_title, description=meta.get("description") or SITE_DESC,
