@@ -1627,9 +1627,12 @@ def main() -> None:
     covers_dir = OUT_DIR / "assets" / "covers"
     covers_dir.mkdir(parents=True, exist_ok=True)
     if (ASSETS_DIR / "covers").exists():
-        for item in (ASSETS_DIR / "covers").iterdir():
+        for item in (ASSETS_DIR / "covers").rglob("*"):
             if item.is_file():
-                shutil.copy2(item, covers_dir / item.name)
+                rel = item.relative_to(ASSETS_DIR / "covers")
+                dest = covers_dir / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(item, dest)
     for post in posts:
         if not post_cover(post).endswith(".svg"):
             continue
