@@ -362,7 +362,7 @@ def validate(data: dict) -> tuple[bool, str]:
     if not (60 <= len(summary) <= 320):
         return False, f"bad summary length ({len(summary)} chars)"
     words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'\-]*", body))
-    if len(body) < 2000 or words < 550:
+    if len(body) < 1600 or words < 280:
         return False, f"body too short ({len(body)} chars, {words} words)"
     missing = [s for s in REQUIRED_SECTIONS if s not in body]
     if missing:

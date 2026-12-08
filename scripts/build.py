@@ -548,7 +548,7 @@ def layout(
   <link rel="icon" href="{esc(site_path('/assets/logo.png'))}" type="image/png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261208b">
+  <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261208c">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
 {head_extra}

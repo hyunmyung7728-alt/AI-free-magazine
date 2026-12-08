@@ -1215,8 +1215,9 @@ img { max-width: 100%; display: block; }
 }
 
 @media (max-width: 860px) {
-  .main { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 20px; }
-  .sidebar { position: static; }
+  .main { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 16px; }
+  .sidebar { position: static; display: contents; }
+  .sidebar .market-widget { order: -1; }
   .topbar-in { min-height: 74px; }
   .brand-title { font-size: 22px; }
   .brand-mark { width: 40px; height: 40px; font-size: 15px; }
