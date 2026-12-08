@@ -874,12 +874,10 @@ def market_widget() -> str:
         )
 
     top_categories = [
-        ("US Equities", ("sp500", "nasdaq100")),
-        ("AI & Semis", ("sox", "nvda")),
-        ("FX & Rates", ("dxy", "us10y")),
-        ("Crypto", ("btc", "eth")),
-        ("Commodities", ("gold", "wti")),
-        ("Sentiment", ("vix", "fear_greed")),
+        ("Equities & AI", ("sp500", "nasdaq100", "sox")),
+        ("FX & Rates", ("dxy", "us10y", "eurusd")),
+        ("Commodities", ("gold", "wti", "copper")),
+        ("Crypto & Sentiment", ("btc", "vix", "fear_greed")),
     ]
     shown_ids = {i for _, ids in top_categories for i in ids}
     by_id = {it["id"]: it for it in items}
@@ -895,10 +893,10 @@ def market_widget() -> str:
     )
 
     more_groups = [
-        ("US Big Tech & Equities", ("dow", "russell2000", "aapl", "msft", "tsla")),
-        ("Global Equities", ("acwi", "msci_em", "stoxx50", "nikkei", "hsi", "kospi", "kosdaq", "samsung", "skhynix")),
-        ("FX, Rates & Commodities", ("us30y", "usdjpy", "usdkrw", "silver", "copper", "bcom")),
-        ("Crypto", ("sol", "xrp")),
+        ("Equities & AI · Global & Tech (17 more)", ("dow", "russell2000", "stoxx50", "ftse100", "dax", "nikkei", "hsi", "kospi", "nvda", "aapl", "msft", "googl", "amzn", "meta", "tsla", "tsm", "avgo")),
+        ("FX & Rates · Currencies & Bonds (17 more)", ("usdjpy", "gbpusd", "usdcny", "usdkrw", "usdchf", "audusd", "usdcad", "usdinr", "usdmxn", "usdbrl", "us3m", "us5y", "us30y", "tlt", "ief", "hyg", "lqd")),
+        ("Commodities · Metals, Energy & Agri (17 more)", ("silver", "platinum", "palladium", "brent", "natgas", "gasoline", "heating_oil", "aluminum", "uranium", "steel", "corn", "wheat", "soybeans", "coffee", "sugar", "cotton", "bcom")),
+        ("Crypto & Sentiment · Digital & Vol (17 more)", ("eth", "sol", "xrp", "bnb", "ada", "doge", "avax", "link", "dot", "ltc", "mstr", "vxn", "vvix", "move", "acwi", "msci_em", "rsp")),
     ]
     grouped_ids = set(shown_ids)
     more_sections = []
