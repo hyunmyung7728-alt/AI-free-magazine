@@ -873,18 +873,32 @@ def market_widget() -> str:
             f'</li>'
         )
 
-    global_top_ids = ("sp500", "nasdaq100", "russell2000", "us10y", "dxy")
-    local_top_ids = ("kospi", "kosdaq", "usdkrw", "samsung", "skhynix")
-    shown_ids = set(global_top_ids) | set(local_top_ids)
+    top_categories = [
+        ("US Equities", ("sp500", "nasdaq100")),
+        ("AI & Semis", ("sox", "nvda")),
+        ("FX & Rates", ("dxy", "us10y")),
+        ("Crypto", ("btc", "eth")),
+        ("Commodities", ("gold", "wti")),
+        ("Sentiment", ("vix", "fear_greed")),
+    ]
+    shown_ids = {i for _, ids in top_categories for i in ids}
     by_id = {it["id"]: it for it in items}
 
-    global_top_rows = "\n".join(row_html(by_id[i]) for i in global_top_ids if i in by_id)
-    local_top_rows = "\n".join(row_html(by_id[i]) for i in local_top_ids if i in by_id)
+    top_cols_html = "\n".join(
+        '            <div class="m-col">\n'
+        f'              <div class="m-sub">{esc(cat)}</div>\n'
+        '              <ul class="m-list">\n'
+        + "\n".join(row_html(by_id[i]) for i in ids if i in by_id)
+        + "\n              </ul>\n"
+        "            </div>"
+        for cat, ids in top_categories
+    )
 
     more_groups = [
-        ("Crypto · Digital Assets", ("btc", "eth", "sol", "xrp")),
-        ("US Big Tech · Global Indices", ("dow", "sox", "nvda", "tsla", "aapl", "msft", "stoxx50", "nikkei", "hsi", "acwi", "msci_em")),
-        ("Commodities · Rates · FX · Sentiment", ("gold", "silver", "wti", "copper", "bcom", "us30y", "usdjpy", "vix", "fear_greed")),
+        ("US Big Tech & Equities", ("dow", "russell2000", "aapl", "msft", "tsla")),
+        ("Global Equities", ("acwi", "msci_em", "stoxx50", "nikkei", "hsi", "kospi", "kosdaq", "samsung", "skhynix")),
+        ("FX, Rates & Commodities", ("us30y", "usdjpy", "usdkrw", "silver", "copper", "bcom")),
+        ("Crypto", ("sol", "xrp")),
     ]
     grouped_ids = set(shown_ids)
     more_sections = []
@@ -907,7 +921,7 @@ def market_widget() -> str:
 
     return f"""      <section class="widget market-widget" aria-label="Market indicators">
         <div class="widget-head">
-          <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>Global · Korea Markets</h3>
+          <h3 class="widget-title"><span class="market-dot" aria-hidden="true"></span>Global Market Pulse</h3>
           <div class="market-head-right">
             <span class="widget-more" id="market-updated">{esc(updated.replace(" KST", ""))}</span>
             <button type="button" class="m-refresh-btn" id="m-refresh-btn" title="Refresh quotes" aria-label="Refresh quotes">↻</button>
@@ -915,18 +929,7 @@ def market_widget() -> str:
         </div>
         <div class="widget-body market-body">
           <div class="m-split">
-            <div class="m-col">
-              <div class="m-sub">Global</div>
-              <ul class="m-list">
-{global_top_rows}
-              </ul>
-            </div>
-            <div class="m-col">
-              <div class="m-sub">Korea</div>
-              <ul class="m-list">
-{local_top_rows}
-              </ul>
-            </div>
+{top_cols_html}
           </div>
           <div class="m-more-wrap" id="m-more-wrap" hidden>
 {more_html}
