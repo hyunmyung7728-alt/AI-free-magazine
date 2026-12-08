@@ -72,7 +72,7 @@ Writing rules:
 - Use exactly these four subheads, in this order: '## Executive Summary', '## Market & Industry Implications', '## Key Takeaways for Investors', '## Bottom Line'.
 - 'Executive Summary' is four bullets, each with a bold lead-in; 'Market & Industry Implications' contrasts the beneficiary structure with the pressure and risk structure; 'Key Takeaways for Investors' is four to five bullets with specific indicators or calendar checkpoints to watch; 'Bottom Line' is a single blockquote line.
 - In particular, never use figurative or literary flourishes in 'Bottom Line'. Summarize only the core facts and the practical impact, directly, in one sentence. Keep a plain, first-person editorial tone ("looks likely to", "appears to be"), without quotation marks.
-- The body should run 800-1,200 words. Mention the main outlets you drew on (for example BBC, CNBC, MIT Tech Review, Financial Times) naturally in context to support credibility.
+- The body should run 550-750 words (never under 450 words). Mention the main outlets you drew on (for example BBC, CNBC, MIT Tech Review, Financial Times) naturally in context to support credibility.
 - The title should be 40-75 characters, analytical, and clickable without being clickbait.
 - body is Markdown. Do not use tables or code blocks.
 - Write everything in English, in the register of a professional financial and technology publication."""
@@ -362,7 +362,7 @@ def validate(data: dict) -> tuple[bool, str]:
     if not (60 <= len(summary) <= 320):
         return False, f"bad summary length ({len(summary)} chars)"
     words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'\-]*", body))
-    if len(body) < 1600 or words < 280:
+    if len(body) < 2200 or words < 450:
         return False, f"body too short ({len(body)} chars, {words} words)"
     missing = [s for s in REQUIRED_SECTIONS if s not in body]
     if missing:
