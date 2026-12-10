@@ -72,6 +72,7 @@ CONTACT_EMAIL = CONFIG.get("contact_email", "")
 ADSENSE = (CONFIG.get("adsense_client") or "").strip()
 ADSENSE_SLOT_SIDEBAR = (CONFIG.get("adsense_slot_sidebar") or "").strip()
 ADSENSE_SLOT_ARTICLE = (CONFIG.get("adsense_slot_article") or "").strip()
+GA4_ID = (CONFIG.get("ga4_measurement_id") or "").strip()
 CATEGORIES = CONFIG.get("categories") or []
 
 CAT_BY_NAME = {c["name"]: c for c in CATEGORIES}
@@ -499,6 +500,21 @@ def adsense_head() -> str:
     )
 
 
+def ga4_head() -> str:
+    """Google Analytics 4 (gtag.js) — config.json 의 ga4_measurement_id 가 있을 때만 삽입."""
+    if not GA4_ID:
+        return ""
+    return (
+        f'  <script async src="https://www.googletagmanager.com/gtag/js?id={esc(GA4_ID)}"></script>\n'
+        "  <script>\n"
+        "    window.dataLayer = window.dataLayer || [];\n"
+        "    function gtag(){dataLayer.push(arguments);}\n"
+        "    gtag('js', new Date());\n"
+        f"    gtag('config', '{esc(GA4_ID)}');\n"
+        "  </script>"
+    )
+
+
 def ad_block(slot: str, inline: bool = False) -> str:
     if not ADSENSE:
         return ""
@@ -551,6 +567,7 @@ def layout(
   <link rel="stylesheet" href="{esc(site_path('/assets/style.css'))}?v=20261208c">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_TITLE)} RSS" href="{esc(site_path('/feed.xml'))}">
 {adsense_head()}
+{ga4_head()}
 {head_extra}
 </head>
 <body class="{esc(body_class)}">
