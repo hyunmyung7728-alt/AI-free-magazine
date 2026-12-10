@@ -59,11 +59,14 @@ The file name becomes the URL (`/posts/{file name}/`), so `date-slug.md` is reco
 | `base_path` | Sub-path. The `global-free-magazine` repo uses `/global-free-magazine`; a custom domain uses `""` |
 | `adsense_client` | `ca-pub-...` after AdSense approval (empty means no ads) |
 | `adsense_slot_sidebar` / `adsense_slot_article` | Ad unit slot IDs (optional) |
+| `ga4_measurement_id` | GA4 measurement ID (`G-...`). Empty means no Analytics tag |
 | `contact_email` | Email shown on the contact and privacy pages |
 | `categories` | Category names, slugs, and colors |
 
 Once AdSense approves the site, filling in `adsense_client` generates the ad script and `ads.txt` automatically.
 `ads.txt` takes a day or two to propagate; re-verify the site in Search Console / AdSense afterwards.
+
+Filling in `ga4_measurement_id` puts the standard `gtag.js` snippet in the `<head>` of every page on the next build, so traffic needs no further change to the templates.
 
 ## Structure
 
