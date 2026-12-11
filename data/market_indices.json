@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 06:37 KST",
+  "updated_at": "2026-12-12 07:43 KST",
   "items": [
     {
       "id": "sp500",
@@ -58221,9 +58221,9 @@
       "unit": "",
       "decimals": 2,
       "note": "US dollar against six major currencies · global liquidity gauge",
-      "price": 105.48,
-      "change": -0.19,
-      "change_pct": -0.18,
+      "price": 105.49,
+      "change": -0.18,
+      "change_pct": -0.17,
       "series": [
         104.32,
         103.81,
@@ -58238,7 +58238,7 @@
         104.74,
         104.65,
         105.67,
-        105.476
+        105.493
       ],
       "history": [
         [
@@ -61127,7 +61127,7 @@
         ],
         [
           "2026-12-11",
-          105.476
+          105.493
         ]
       ]
     },
@@ -61139,9 +61139,9 @@
       "unit": "",
       "decimals": 4,
       "note": "World's most traded currency pair",
-      "price": 1.0787,
-      "change": -0.0105,
-      "change_pct": -0.96,
+      "price": 1.0791,
+      "change": -0.0101,
+      "change_pct": -0.93,
       "series": [
         1.0908,
         1.0962,
@@ -61156,7 +61156,7 @@
         1.0871,
         1.0866,
         1.0892,
-        1.0787
+        1.0791
       ],
       "history": [
         [
@@ -64081,7 +64081,7 @@
         ],
         [
           "2026-12-11",
-          1.0787
+          1.0791
         ]
       ]
     },
@@ -64093,9 +64093,9 @@
       "unit": "",
       "decimals": 2,
       "note": "Japan policy and yen carry trade barometer",
-      "price": 161.38,
-      "change": 0.29,
-      "change_pct": 0.18,
+      "price": 161.37,
+      "change": 0.28,
+      "change_pct": 0.17,
       "series": [
         159.009,
         159.262,
@@ -64110,7 +64110,7 @@
         160.332,
         160.734,
         161.094,
-        161.382
+        161.37
       ],
       "history": [
         [
@@ -67035,7 +67035,7 @@
         ],
         [
           "2026-12-11",
-          161.382
+          161.37
         ]
       ]
     },
@@ -70001,9 +70001,9 @@
       "unit": "",
       "decimals": 4,
       "note": "China macro, trade, and PBOC fixing signal",
-      "price": 6.6723,
-      "change": -0.0016,
-      "change_pct": -0.02,
+      "price": 6.6803,
+      "change": 0.0064,
+      "change_pct": 0.1,
       "series": [
         6.6643,
         6.664,
@@ -70018,7 +70018,7 @@
         6.6661,
         6.6743,
         6.6739,
-        6.6723
+        6.6803
       ],
       "history": [
         [
@@ -72943,7 +72943,7 @@
         ],
         [
           "2026-12-11",
-          6.6723
+          6.6803
         ]
       ]
     },
@@ -72955,9 +72955,9 @@
       "unit": "",
       "decimals": 2,
       "note": "Asian export & foreign capital flow barometer",
-      "price": 1324.84,
-      "change": 7.74,
-      "change_pct": 0.59,
+      "price": 1324.97,
+      "change": 7.87,
+      "change_pct": 0.6,
       "series": [
         1341.02,
         1342.65,
@@ -72972,7 +72972,7 @@
         1311.71,
         1317.26,
         1317.1,
-        1324.84
+        1324.97
       ],
       "history": [
         [
@@ -75897,7 +75897,7 @@
         ],
         [
           "2026-12-11",
-          1324.84
+          1324.97
         ]
       ]
     },
@@ -75909,9 +75909,9 @@
       "unit": "",
       "decimals": 4,
       "note": "Swiss franc safe-haven currency gauge",
-      "price": 0.8627,
-      "change": 0.0093,
-      "change_pct": 1.09,
+      "price": 0.8625,
+      "change": 0.0091,
+      "change_pct": 1.07,
       "series": [
         0.8415,
         0.8358,
@@ -75926,7 +75926,7 @@
         0.8523,
         0.8558,
         0.8534,
-        0.8627
+        0.8625
       ],
       "history": [
         [
@@ -78851,7 +78851,7 @@
         ],
         [
           "2026-12-11",
-          0.8627
+          0.8625
         ]
       ]
     },
@@ -78863,9 +78863,9 @@
       "unit": "",
       "decimals": 4,
       "note": "Commodity and China-cycle proxy currency",
-      "price": 0.6527,
-      "change": -0.0074,
-      "change_pct": -1.12,
+      "price": 0.6526,
+      "change": -0.0075,
+      "change_pct": -1.14,
       "series": [
         0.663,
         0.6634,
@@ -78880,7 +78880,7 @@
         0.658,
         0.6577,
         0.6601,
-        0.6527
+        0.6526
       ],
       "history": [
         [
@@ -81805,7 +81805,7 @@
         ],
         [
           "2026-12-11",
-          0.6527
+          0.6526
         ]
       ]
     },
@@ -81817,8 +81817,8 @@
       "unit": "",
       "decimals": 4,
       "note": "North American trade and oil-linked currency",
-      "price": 1.4378,
-      "change": 0.0089,
+      "price": 1.4377,
+      "change": 0.0088,
       "change_pct": 0.62,
       "series": [
         1.4365,
@@ -81834,7 +81834,7 @@
         1.4251,
         1.4247,
         1.4289,
-        1.4378
+        1.4377
       ],
       "history": [
         [
@@ -84759,7 +84759,7 @@
         ],
         [
           "2026-12-11",
-          1.4378
+          1.4377
         ]
       ]
     },
@@ -87725,9 +87725,9 @@
       "unit": "",
       "decimals": 4,
       "note": "Nearshoring and LatAm carry-trade barometer",
-      "price": 19.8257,
-      "change": 0.061,
-      "change_pct": 0.31,
+      "price": 19.813,
+      "change": 0.0483,
+      "change_pct": 0.24,
       "series": [
         19.1738,
         19.4455,
@@ -87742,7 +87742,7 @@
         19.8317,
         19.8691,
         19.7647,
-        19.8257
+        19.813
       ],
       "history": [
         [
@@ -90667,7 +90667,7 @@
         ],
         [
           "2026-12-11",
-          19.8257
+          19.813
         ]
       ]
     },
@@ -90679,9 +90679,9 @@
       "unit": "",
       "decimals": 4,
       "note": "Brazil fiscal and commodity currency",
-      "price": 5.7439,
-      "change": 0.0673,
-      "change_pct": 1.19,
+      "price": 5.7445,
+      "change": 0.0679,
+      "change_pct": 1.2,
       "series": [
         5.9283,
         5.904,
@@ -90696,7 +90696,7 @@
         5.6884,
         5.7107,
         5.6766,
-        5.7439
+        5.7445
       ],
       "history": [
         [
@@ -93621,7 +93621,7 @@
         ],
         [
           "2026-12-11",
-          5.7439
+          5.7445
         ]
       ]
     },
@@ -116961,9 +116961,9 @@
       "unit": "$",
       "decimals": 1,
       "note": "Safe-haven demand and inflation hedge (per oz)",
-      "price": 3749.4,
-      "change": 3.6,
-      "change_pct": 0.1,
+      "price": 3753.4,
+      "change": 7.6,
+      "change_pct": 0.2,
       "series": [
         3561.8999,
         3535.8,
@@ -116977,8 +116977,8 @@
         3797.1001,
         3801.8,
         3745.8,
-        3749.3999,
-        3749.4
+        3753.3999,
+        3753.4
       ],
       "history": [
         [
@@ -119867,7 +119867,7 @@
         ],
         [
           "2026-12-11",
-          3749.3999
+          3753.3999
         ]
       ]
     },
@@ -119879,9 +119879,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "Precious and solar/industrial metal",
-      "price": 43.85,
-      "change": -0.05,
-      "change_pct": -0.11,
+      "price": 43.88,
+      "change": -0.02,
+      "change_pct": -0.04,
       "series": [
         43.147,
         40.76,
@@ -119896,7 +119896,7 @@
         44.924,
         45.467,
         43.903,
-        43.855
+        43.885
       ],
       "history": [
         [
@@ -122785,7 +122785,7 @@
         ],
         [
           "2026-12-11",
-          43.855
+          43.885
         ]
       ]
     },
@@ -122797,9 +122797,9 @@
       "unit": "$",
       "decimals": 1,
       "note": "Auto-catalyst and precious metal",
-      "price": 1288.2,
-      "change": -15.0,
-      "change_pct": -1.15,
+      "price": 1290.3,
+      "change": -12.9,
+      "change_pct": -0.99,
       "series": [
         1323.2,
         1258.7,
@@ -122814,7 +122814,7 @@
         1329.4,
         1355.6,
         1303.2,
-        1288.2
+        1290.3
       ],
       "history": [
         [
@@ -125703,7 +125703,7 @@
         ],
         [
           "2026-12-11",
-          1288.2
+          1290.3
         ]
       ]
     },
@@ -125715,9 +125715,9 @@
       "unit": "$",
       "decimals": 1,
       "note": "Industrial catalyst metal",
-      "price": 911.0,
-      "change": 10.3,
-      "change_pct": 1.14,
+      "price": 912.0,
+      "change": 11.3,
+      "change_pct": 1.25,
       "series": [
         895.2,
         858.0,
@@ -125732,7 +125732,7 @@
         923.9,
         923.5,
         900.7,
-        911.0
+        912.0
       ],
       "history": [
         [
@@ -128621,7 +128621,7 @@
         ],
         [
           "2026-12-11",
-          911.0
+          912.0
         ]
       ]
     },
@@ -128633,9 +128633,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "US benchmark crude oil · inflation & growth pulse",
-      "price": 76.94,
-      "change": -4.97,
-      "change_pct": -6.07,
+      "price": 76.95,
+      "change": -4.96,
+      "change_pct": -6.06,
       "series": [
         80.17,
         82.05,
@@ -128650,7 +128650,7 @@
         82.29,
         82.01,
         81.91,
-        76.94
+        76.95
       ],
       "history": [
         [
@@ -131539,7 +131539,7 @@
         ],
         [
           "2026-12-11",
-          76.94
+          76.95
         ]
       ]
     },
@@ -131551,9 +131551,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "Global seaborne oil benchmark",
-      "price": 82.79,
-      "change": -7.39,
-      "change_pct": -8.19,
+      "price": 82.74,
+      "change": -7.44,
+      "change_pct": -8.25,
       "series": [
         89.37,
         91.4,
@@ -131568,7 +131568,7 @@
         90.75,
         89.7,
         90.18,
-        82.79
+        82.74
       ],
       "history": [
         [
@@ -134457,7 +134457,7 @@
         ],
         [
           "2026-12-11",
-          82.79
+          82.74
         ]
       ]
     },
@@ -134469,9 +134469,9 @@
       "unit": "$",
       "decimals": 3,
       "note": "Power generation, LNG, and AI data center energy",
-      "price": 4.005,
-      "change": 0.031,
-      "change_pct": 0.78,
+      "price": 4.001,
+      "change": 0.027,
+      "change_pct": 0.68,
       "series": [
         3.184,
         3.323,
@@ -134486,7 +134486,7 @@
         3.607,
         3.648,
         3.974,
-        4.005
+        4.001
       ],
       "history": [
         [
@@ -137375,7 +137375,7 @@
         ],
         [
           "2026-12-11",
-          4.005
+          4.001
         ]
       ]
     },
@@ -137387,9 +137387,9 @@
       "unit": "$",
       "decimals": 3,
       "note": "US consumer fuel demand gauge",
-      "price": 2.347,
-      "change": -0.132,
-      "change_pct": -5.31,
+      "price": 2.344,
+      "change": -0.135,
+      "change_pct": -5.43,
       "series": [
         2.4054,
         2.4543,
@@ -137404,7 +137404,7 @@
         2.4876,
         2.4896,
         2.4785,
-        2.3469
+        2.344
       ],
       "history": [
         [
@@ -140293,7 +140293,7 @@
         ],
         [
           "2026-12-11",
-          2.3469
+          2.344
         ]
       ]
     },
@@ -140305,9 +140305,9 @@
       "unit": "$",
       "decimals": 3,
       "note": "Distillate and freight fuel benchmark",
-      "price": 3.197,
-      "change": -0.153,
-      "change_pct": -4.56,
+      "price": 3.202,
+      "change": -0.148,
+      "change_pct": -4.41,
       "series": [
         3.6975,
         3.703,
@@ -140322,7 +140322,7 @@
         3.4046,
         3.3687,
         3.3501,
-        3.1973
+        3.2024
       ],
       "history": [
         [
@@ -143211,7 +143211,7 @@
         ],
         [
           "2026-12-11",
-          3.1973
+          3.2024
         ]
       ]
     },
@@ -143223,9 +143223,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "Dr. Copper · global manufacturing & grid demand",
-      "price": 5.48,
+      "price": 5.49,
       "change": 0.01,
-      "change_pct": 0.16,
+      "change_pct": 0.26,
       "series": [
         5.3625,
         5.3325,
@@ -143239,8 +143239,8 @@
         5.5025,
         5.5785,
         5.475,
-        5.4845,
-        5.484
+        5.4885,
+        5.489
       ],
       "history": [
         [
@@ -146129,7 +146129,7 @@
         ],
         [
           "2026-12-11",
-          5.4845
+          5.4885
         ]
       ]
     },
@@ -175309,11 +175309,10 @@
       "unit": "$",
       "decimals": 0,
       "note": "Digital gold · global liquidity & risk appetite",
-      "price": 46723.0,
-      "change": -154.0,
-      "change_pct": -0.33,
+      "price": 46791.0,
+      "change": -86.0,
+      "change_pct": -0.18,
       "series": [
-        59321.4219,
         59959.4844,
         59535.6602,
         59621.582,
@@ -175326,7 +175325,8 @@
         47297.5195,
         50420.1289,
         46876.6289,
-        46723.0
+        46790.6797,
+        46790.68
       ],
       "history": [
         [
@@ -178675,7 +178675,7 @@
         ],
         [
           "2026-12-11",
-          46723.0
+          46790.6797
         ]
       ]
     },
@@ -178687,9 +178687,9 @@
       "unit": "$",
       "decimals": 1,
       "note": "Smart contracts and DeFi settlement layer",
-      "price": 1443.3,
-      "change": -4.8,
-      "change_pct": -0.33,
+      "price": 1443.9,
+      "change": -4.2,
+      "change_pct": -0.29,
       "series": [
         1645.991,
         1654.6525,
@@ -178704,7 +178704,7 @@
         1428.8314,
         1509.6072,
         1448.0616,
-        1443.29
+        1443.87
       ],
       "history": [
         [
@@ -181861,7 +181861,7 @@
         ],
         [
           "2026-12-11",
-          1443.29
+          1443.87
         ]
       ]
     },
@@ -181873,9 +181873,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "High-throughput layer-1 ecosystem",
-      "price": 56.7,
-      "change": -1.18,
-      "change_pct": -2.04,
+      "price": 57.04,
+      "change": -0.84,
+      "change_pct": -1.45,
       "series": [
         70.4583,
         71.3433,
@@ -181890,7 +181890,7 @@
         59.6503,
         62.3841,
         57.8792,
-        56.7
+        57.04
       ],
       "history": [
         [
@@ -184543,7 +184543,7 @@
         ],
         [
           "2026-12-11",
-          56.7
+          57.04
         ]
       ]
     },
@@ -184555,9 +184555,9 @@
       "unit": "$",
       "decimals": 3,
       "note": "Cross-border payments and regulatory sensitivity",
-      "price": 0.772,
-      "change": -0.008,
-      "change_pct": -1.09,
+      "price": 0.774,
+      "change": -0.007,
+      "change_pct": -0.88,
       "series": [
         0.939,
         0.939,
@@ -184572,7 +184572,7 @@
         0.7889,
         0.8157,
         0.7805,
-        0.772
+        0.7736
       ],
       "history": [
         [
@@ -187729,7 +187729,7 @@
         ],
         [
           "2026-12-11",
-          0.772
+          0.7736
         ]
       ]
     },
@@ -187741,9 +187741,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "Global exchange ecosystem token",
-      "price": 443.89,
-      "change": 3.66,
-      "change_pct": 0.83,
+      "price": 443.68,
+      "change": 3.45,
+      "change_pct": 0.78,
       "series": [
         551.6801,
         554.5412,
@@ -187758,7 +187758,7 @@
         446.0193,
         457.9714,
         440.2265,
-        443.89
+        443.68
       ],
       "history": [
         [
@@ -190915,7 +190915,7 @@
         ],
         [
           "2026-12-11",
-          443.89
+          443.68
         ]
       ]
     },
@@ -190927,10 +190927,11 @@
       "unit": "$",
       "decimals": 3,
       "note": "Proof-of-stake layer-1 network",
-      "price": 0.126,
+      "price": 0.125,
       "change": 0.001,
-      "change_pct": 1.06,
+      "change_pct": 0.64,
       "series": [
+        0.1456,
         0.1442,
         0.1473,
         0.1483,
@@ -190943,8 +190944,7 @@
         0.1276,
         0.1307,
         0.1242,
-        0.1255,
-        0.1255
+        0.125
       ],
       "history": [
         [
@@ -194101,7 +194101,7 @@
         ],
         [
           "2026-12-11",
-          0.1255
+          0.125
         ]
       ]
     },
@@ -194113,9 +194113,9 @@
       "unit": "$",
       "decimals": 4,
       "note": "Retail sentiment and meme-liquidity gauge",
-      "price": 0.0471,
-      "change": 0.0002,
-      "change_pct": 0.45,
+      "price": 0.0472,
+      "change": 0.0003,
+      "change_pct": 0.6,
       "series": [
         0.0574,
         0.0593,
@@ -194129,8 +194129,8 @@
         0.0485,
         0.0494,
         0.0469,
-        0.0471,
-        0.0471
+        0.0472,
+        0.0472
       ],
       "history": [
         [
@@ -197287,7 +197287,7 @@
         ],
         [
           "2026-12-11",
-          0.0471
+          0.0472
         ]
       ]
     },
@@ -197299,9 +197299,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "Institutional tokenization & subnet chain",
-      "price": 5.67,
-      "change": 0.09,
-      "change_pct": 1.65,
+      "price": 5.66,
+      "change": 0.07,
+      "change_pct": 1.33,
       "series": [
         6.4602,
         6.3788,
@@ -197316,7 +197316,7 @@
         5.6819,
         5.7826,
         5.581,
-        5.673
+        5.655
       ],
       "history": [
         [
@@ -199877,7 +199877,7 @@
         ],
         [
           "2026-12-11",
-          5.673
+          5.655
         ]
       ]
     },
@@ -199889,9 +199889,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "On-chain oracle and RWA infrastructure",
-      "price": 7.17,
-      "change": 0.0,
-      "change_pct": 0.01,
+      "price": 7.19,
+      "change": 0.02,
+      "change_pct": 0.34,
       "series": [
         9.038,
         9.1462,
@@ -199906,7 +199906,7 @@
         7.2689,
         7.5627,
         7.1675,
-        7.168
+        7.192
       ],
       "history": [
         [
@@ -203063,7 +203063,7 @@
         ],
         [
           "2026-12-11",
-          7.168
+          7.192
         ]
       ]
     },
@@ -203077,7 +203077,7 @@
       "note": "Cross-chain interoperability protocol",
       "price": 0.54,
       "change": 0.01,
-      "change_pct": 1.67,
+      "change_pct": 1.11,
       "series": [
         0.6409,
         0.6305,
@@ -203092,7 +203092,7 @@
         0.5251,
         0.5386,
         0.5322,
-        0.5411
+        0.5381
       ],
       "history": [
         [
@@ -205669,7 +205669,7 @@
         ],
         [
           "2026-12-11",
-          0.5411
+          0.5381
         ]
       ]
     },
@@ -205681,9 +205681,9 @@
       "unit": "$",
       "decimals": 2,
       "note": "Legacy proof-of-work payments token",
-      "price": 38.63,
-      "change": 2.68,
-      "change_pct": 7.47,
+      "price": 38.82,
+      "change": 2.87,
+      "change_pct": 7.99,
       "series": [
         43.745,
         43.6348,
@@ -205698,7 +205698,7 @@
         34.948,
         35.9194,
         35.9441,
-        38.628
+        38.816
       ],
       "history": [
         [
@@ -209047,7 +209047,7 @@
         ],
         [
           "2026-12-11",
-          38.628
+          38.816
         ]
       ]
     },
@@ -232378,10 +232378,10 @@
       "symbol": "CNN F&G",
       "unit": "",
       "decimals": 1,
-      "note": "CNN market sentiment gauge · currently 'Extreme Fear' (24.4)",
-      "price": 24.4,
-      "change": 0.3,
-      "change_pct": 1.24,
+      "note": "CNN market sentiment gauge · currently 'Extreme Fear' (24.5)",
+      "price": 24.5,
+      "change": 0.4,
+      "change_pct": 1.66,
       "badge": "Extreme Fear",
       "rating": "extreme fear",
       "series": [
@@ -232397,8 +232397,8 @@
         29.3,
         27.9,
         24.5,
-        24.4,
-        24.4
+        24.5,
+        24.5
       ],
       "history": [
         [
@@ -233407,11 +233407,11 @@
         ],
         [
           "2026-12-11",
-          24.4
+          24.5
         ],
         [
           "2026-12-12",
-          24.4
+          24.5
         ]
       ]
     }
