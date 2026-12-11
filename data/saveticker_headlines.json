@@ -1,61 +1,61 @@
 {
-  "updated_at": "2026-12-10T07:46:00Z",
+  "updated_at": "2026-12-11T07:47:00Z",
   "source": "https://saveticker.com/news",
   "items": [
     {
       "source": "SAVE PICK · 속보",
-      "title": "연준, 만장일치로 금리 25bp 인상…내년 50bp 추가 인상 시사",
-      "published": "2026-12-10 04:03 KST",
-      "excerpt": "연준이 만장일치로 기준금리를 25bp 인상하고 내년 50bp 추가 인상 가능성을 시사했으며, 케빈 워시 연준 의장 기자회견 요약과 11월 CPI 기관별 예상치가 주요뉴스로 주목받고 있음.",
-      "link": "https://saveticker.com/news"
-    },
-    {
-      "source": "SAVE PICK · 속보",
-      "title": "케빈 워시 연준 의장 - 기자회견 (요약)",
-      "published": "2026-12-10 (11시간 전)",
-      "excerpt": "케빈 워시 연준 의장의 FOMC 기자회견 핵심 발언 요약.",
-      "link": "https://saveticker.com/news"
-    },
-    {
-      "source": "SAVE PICK · 속보",
-      "title": "엔비디아 10-Q 분기보고서 (세부내용)",
-      "published": "2026-12-10 (9시간 전)",
-      "excerpt": "엔비디아 10-Q 분기보고서 제출 및 세부 내용 공개.",
+      "title": "[내용 추가] 텍사스 전력망(ERCOT), AI 프로젝트 18건 연기",
+      "published": "2026-12-11 (8시간 전)",
+      "excerpt": "텍사스 전력신뢰성위원회(ERCOT)가 전력망 부하 및 계통 연계 여건으로 인해 AI 관련 프로젝트 18건의 일정을 연기함.",
       "link": "https://saveticker.com/news"
     },
     {
       "source": "SAVE PICK · 정보",
-      "title": "[재업] 11월 CPI - 기관별 예상치",
-      "published": "2026-12-10 (7시간 전)",
-      "excerpt": "주요 글로벌 투자은행 및 기관별 11월 미국 소비자물가지수(CPI) 예상치 정리.",
+      "title": "젠슨 황 CEO - 의회 성명문",
+      "published": "2026-12-11 03:54 KST",
+      "excerpt": "엔비디아 젠슨 황 CEO의 미 의회 청문회 성명문 주요 내용 공개.",
+      "link": "https://saveticker.com/news"
+    },
+    {
+      "source": "SAVE PICK · 경제지표",
+      "title": "미국 11월 CPI 전월 대비 0.1% 하락…근원 CPI 0.2% 상승",
+      "published": "2026-12-10 22:36 KST",
+      "excerpt": "미국 11월 소비자물가지수(CPI)가 전월 대비 0.1% 하락하고 변동성이 큰 항목을 제외한 근원 CPI는 0.2% 상승함.",
       "link": "https://saveticker.com/news"
     },
     {
       "source": "SAVE PICK · 정보",
-      "title": "[내용 추가] 미 하원, 최소 2042년까지 중국 자동차 미국 내 금지 법안 통과",
-      "published": "2026-12-10 (18분 전)",
-      "excerpt": "미국 하원이 최소 2042년까지 중국산 자동차의 미국 내 판매·유통을 금지하는 법안을 통과시킴(포드·GM·스텔란티스·테슬라 관련).",
+      "title": "엔스케일, 자금난에 앤트로픽 데이터센터 건설 일시 중단",
+      "published": "2026-12-11 08:59 KST",
+      "excerpt": "AI 인프라 기업 엔스케일(Nscale)이 자금난으로 인해 앤트로픽용 데이터센터 건설을 일시 중단함.",
+      "link": "https://saveticker.com/news"
+    },
+    {
+      "source": "SAVE PICK · 정보",
+      "title": "앤트로픽, 차세대 AI 개발 위험 등급 상향",
+      "published": "2026-12-11 (25분 전)",
+      "excerpt": "앤트로픽이 차세대 AI 모델 개발과 관련한 안전·보안 위험 등급을 상향 조정함.",
+      "link": "https://saveticker.com/news"
+    },
+    {
+      "source": "로이터 · 속보",
+      "title": "중국·미국, 국방 업무 회의 개최 - 중국 국방부",
+      "published": "2026-12-11 (1분 전)",
+      "excerpt": "중국 국방부가 미국과 중국 간 국방 실무·업무 회의를 개최했다고 발표함.",
       "link": "https://saveticker.com/news"
     },
     {
       "source": "로이터",
-      "title": "[2보] 스페이스X, 애리조나 카운티가 슈퍼컴퓨터 캠퍼스를 승인했다고 밝혀",
-      "published": "2026-12-10 (6분 전)",
-      "excerpt": "스페이스X가 애리조나 카운티 당국으로부터 슈퍼컴퓨터 캠퍼스 건립 승인을 받았다고 발표.",
+      "title": "[2보] 영국 경제, 10월 정체했지만 AI 연계 부문은 앞서 질주",
+      "published": "2026-12-11 (3분 전)",
+      "excerpt": "영국 전체 경제는 10월 정체 흐름을 보였으나 AI 연계 산업 부문은 두드러진 성장세를 기록함.",
       "link": "https://saveticker.com/news"
     },
     {
-      "source": "로이터",
-      "title": "투자자들이 AI 베팅을 재평가하면서 아시아 주식, 외국인 자금 유출 3개월째",
-      "published": "2026-12-10 (17분 전)",
-      "excerpt": "글로벌 투자자들이 AI 관련 투자 포지션을 재평가하면서 아시아 증시에서 3개월 연속 외국인 자금이 순유출됨.",
-      "link": "https://saveticker.com/news"
-    },
-    {
-      "source": "로이터",
-      "title": "AI 붐으로 전력망에 부담이 가중되는 가운데 말레이시아, ‘유령’ 데이터센터 수요 겨냥",
-      "published": "2026-12-10 (25분 전)",
-      "excerpt": "AI 데이터센터 붐으로 전력망 부담이 커지자 말레이시아 당국이 실제 가동 없이 전력만 선점하는 '유령' 데이터센터 수요 단속·정비에 나섬.",
+      "source": "로이터 · 시황/분석",
+      "title": "[분석] 시장을 위한 BOJ의 ‘마법’ 가이던스 시대가 얼마 남지 않았을 수도",
+      "published": "2026-12-11 (11분 전)",
+      "excerpt": "일본은행(BOJ)이 시장에 제공해 온 완화적 포워드 가이던스 시대가 막바지에 다다랐을 수 있다는 로이터 분석.",
       "link": "https://saveticker.com/news"
     }
   ]
