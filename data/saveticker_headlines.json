@@ -1,61 +1,61 @@
 {
-  "updated_at": "2026-12-11T07:47:00Z",
+  "updated_at": "2026-12-12T07:47:00Z",
   "source": "https://saveticker.com/news",
   "items": [
     {
+      "source": "SAVE PICK · 정보",
+      "title": "나스닥100 편입/편출",
+      "published": "2026-12-12 (3시간 전)",
+      "excerpt": "나스닥100 지수 정기·수시 편입 및 편출 관련 주요 종목(앤트로픽·코어위브 등) 변동 정리.",
+      "link": "https://saveticker.com/news"
+    },
+    {
+      "source": "SAVE PICK · 에너지",
+      "title": "유가, 미 하원 이란 전쟁 중단 결의안 통과·네타냐후 실각에 급락",
+      "published": "2026-12-11 18:01 KST",
+      "excerpt": "미국 하원의 이란 전쟁 중단 결의안 통과와 네타냐후 실각 소식이 겹치며 국제 유가가 급락함.",
+      "link": "https://saveticker.com/news"
+    },
+    {
       "source": "SAVE PICK · 속보",
       "title": "[내용 추가] 텍사스 전력망(ERCOT), AI 프로젝트 18건 연기",
-      "published": "2026-12-11 (8시간 전)",
-      "excerpt": "텍사스 전력신뢰성위원회(ERCOT)가 전력망 부하 및 계통 연계 여건으로 인해 AI 관련 프로젝트 18건의 일정을 연기함.",
+      "published": "2026-12-11 08:26 KST",
+      "excerpt": "텍사스 전력신뢰성위원회(ERCOT)가 전력망 부하 및 계통 연계 여건으로 AI 관련 프로젝트 18건의 일정을 연기함.",
       "link": "https://saveticker.com/news"
     },
     {
       "source": "SAVE PICK · 정보",
-      "title": "젠슨 황 CEO - 의회 성명문",
-      "published": "2026-12-11 03:54 KST",
-      "excerpt": "엔비디아 젠슨 황 CEO의 미 의회 청문회 성명문 주요 내용 공개.",
+      "title": "젠슨 황 사과에도 미 의회 비판 지속…일부 의원 CEO 사퇴 요구",
+      "published": "2026-12-11 08:23 KST",
+      "excerpt": "엔비디아 젠슨 황 CEO의 사과에도 불구하고 대중국 첨단 칩 수출 이슈와 관련해 미 의회 일각의 비판과 사퇴 요구가 이어짐.",
       "link": "https://saveticker.com/news"
     },
     {
-      "source": "SAVE PICK · 경제지표",
-      "title": "미국 11월 CPI 전월 대비 0.1% 하락…근원 CPI 0.2% 상승",
-      "published": "2026-12-10 22:36 KST",
-      "excerpt": "미국 11월 소비자물가지수(CPI)가 전월 대비 0.1% 하락하고 변동성이 큰 항목을 제외한 근원 CPI는 0.2% 상승함.",
-      "link": "https://saveticker.com/news"
-    },
-    {
-      "source": "SAVE PICK · 정보",
-      "title": "엔스케일, 자금난에 앤트로픽 데이터센터 건설 일시 중단",
-      "published": "2026-12-11 08:59 KST",
-      "excerpt": "AI 인프라 기업 엔스케일(Nscale)이 자금난으로 인해 앤트로픽용 데이터센터 건설을 일시 중단함.",
-      "link": "https://saveticker.com/news"
-    },
-    {
-      "source": "SAVE PICK · 정보",
-      "title": "앤트로픽, 차세대 AI 개발 위험 등급 상향",
-      "published": "2026-12-11 (25분 전)",
-      "excerpt": "앤트로픽이 차세대 AI 모델 개발과 관련한 안전·보안 위험 등급을 상향 조정함.",
-      "link": "https://saveticker.com/news"
-    },
-    {
-      "source": "로이터 · 속보",
-      "title": "중국·미국, 국방 업무 회의 개최 - 중국 국방부",
-      "published": "2026-12-11 (1분 전)",
-      "excerpt": "중국 국방부가 미국과 중국 간 국방 실무·업무 회의를 개최했다고 발표함.",
+      "source": "SAVE PICK · 속보",
+      "title": "엔비디아 10-Q 분기보고서 (세부내용)",
+      "published": "2026-12-11 06:47 KST",
+      "excerpt": "엔비디아가 제출한 10-Q 분기보고서 내 실적·내부통제·수출 규제 관련 세부 공시 내용.",
       "link": "https://saveticker.com/news"
     },
     {
       "source": "로이터",
-      "title": "[2보] 영국 경제, 10월 정체했지만 AI 연계 부문은 앞서 질주",
-      "published": "2026-12-11 (3분 전)",
-      "excerpt": "영국 전체 경제는 10월 정체 흐름을 보였으나 AI 연계 산업 부문은 두드러진 성장세를 기록함.",
+      "title": "WSJ 보도: 소프트뱅크, 앨리스 황과의 연관 가능성에 데이터센터 스타트업 스카이볼트 매각",
+      "published": "2026-12-12 (2시간 전)",
+      "excerpt": "소프트뱅크가 앨리스 황과의 연관 가능성을 둘러싼 우려 속에서 데이터센터 스타트업 스카이볼트를 매각했다는 WSJ 보도.",
       "link": "https://saveticker.com/news"
     },
     {
-      "source": "로이터 · 시황/분석",
-      "title": "[분석] 시장을 위한 BOJ의 ‘마법’ 가이던스 시대가 얼마 남지 않았을 수도",
-      "published": "2026-12-11 (11분 전)",
-      "excerpt": "일본은행(BOJ)이 시장에 제공해 온 완화적 포워드 가이던스 시대가 막바지에 다다랐을 수 있다는 로이터 분석.",
+      "source": "로이터 · 속보",
+      "title": "미 무역대표부: 멕시코 제조업 관행, 무역법 301조에 따라 조치 가능",
+      "published": "2026-12-12 (2시간 전)",
+      "excerpt": "미국 무역대표부(USTR)가 구조적 과잉 생산능력과 관련해 멕시코 제조업 관행이 무역법 301조 조치 대상이 될 수 있다고 판정함.",
+      "link": "https://saveticker.com/news"
+    },
+    {
+      "source": "로이터",
+      "title": "미국 검찰, 건강보험 임원 살해 혐의로 맨지오니에 종신형 구형",
+      "published": "2026-12-12 (1시간 전)",
+      "excerpt": "미국 검찰이 유나이티드헬스 그룹 임원 살해 혐의로 기소된 루이지 맨지오니에게 종신형을 구형함.",
       "link": "https://saveticker.com/news"
     }
   ]
